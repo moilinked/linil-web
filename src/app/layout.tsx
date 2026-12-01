@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import { BackToTop } from "@/components/layout/back-to-top"
 import { PageDecor } from "@/components/layout/page-decor"
+import { ThemeBoot } from "@/components/layout/theme-boot"
 import { siteConfig } from "@/config/site"
 import { fileUrl } from "@/features/admin/files/files-api"
 
@@ -32,8 +33,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="zh-CN"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta name="color-scheme" content="light dark" suppressHydrationWarning />
+      </head>
       <body suppressHydrationWarning className="relative isolate flex min-h-full flex-col">
+        <ThemeBoot />
         <PageDecor />
         <div className="relative z-10 flex min-h-full flex-1 flex-col">
           {children}

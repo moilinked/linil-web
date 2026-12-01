@@ -1,85 +1,85 @@
 "use client"
 
-import { createContext, useContext, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react"
+import { useLayoutEffect, type ReactNode } from "react"
 import { Moon, Sun } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
 const storageKey = "site-theme"
-const themeChangeEvent = "site-theme-change"
 
-type SiteThemeName = "light" | "dark"
-
-type SiteThemeContextValue = {
-  theme: SiteThemeName
-  toggleTheme: () => void
-}
-
-const SiteThemeContext = createContext<SiteThemeContextValue>({
-  theme: "dark",
-  toggleTheme: () => {},
-})
-
-function readStoredTheme(): SiteThemeName {
+function readStoredTheme(): "light" | "dark" | null {
   try {
-    return localStorage.getItem(storageKey) === "light" ? "light" : "dark"
+    const value = localStorage.getItem(storageKey)
+    return value === "light" || value === "dark" ? value : null
   } catch {
-    return "dark"
+    return null
   }
 }
 
-function subscribe(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange)
-  window.addEventListener(themeChangeEvent, onStoreChange)
-  return () => {
-    window.removeEventListener("storage", onStoreChange)
-    window.removeEventListener(themeChangeEvent, onStoreChange)
-  }
+function systemTheme(): "light" | "dark" {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
-function applySiteTheme(theme: SiteThemeName) {
-  document.body.classList.add("site-theme")
-  document.body.classList.toggle("dark", theme === "dark")
+function applyColorSchemeMeta(content: string) {
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", content)
+}
+
+function applyStoredTheme() {
+  const stored = readStoredTheme()
+  applyColorSchemeMeta(stored ?? "light dark")
 }
 
 export function SiteThemeProvider({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore(subscribe, readStoredTheme, () => "dark" as const)
-
   useLayoutEffect(() => {
-    applySiteTheme(theme)
+    document.documentElement.classList.add("site-theme")
+    applyStoredTheme()
 
+    function onStorage(event: StorageEvent) {
+      if (event.key !== storageKey) {
+        return
+      }
+      applyStoredTheme()
+    }
+
+    window.addEventListener("storage", onStorage)
     return () => {
-      document.body.classList.remove("site-theme", "dark")
+      document.documentElement.classList.remove("site-theme")
+      window.removeEventListener("storage", onStorage)
     }
-  }, [theme])
+  }, [])
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark"
-    try {
-      localStorage.setItem(storageKey, next)
-    } catch {
-      // Preference stays for this page view when storage is unavailable.
-    }
-    applySiteTheme(next)
-    window.dispatchEvent(new Event(themeChangeEvent))
-  }
-
-  return <SiteThemeContext.Provider value={{ theme, toggleTheme }}>{children}</SiteThemeContext.Provider>
+  return children
 }
 
 export function SiteThemeToggle() {
-  const { theme, toggleTheme } = useContext(SiteThemeContext)
-  const isDark = theme === "dark"
+  function toggleTheme() {
+    const rendered = readStoredTheme() ?? systemTheme()
+    const target = rendered === "dark" ? "light" : "dark"
+    const system = systemTheme()
+
+    try {
+      if (target === system) {
+        localStorage.removeItem(storageKey)
+      } else {
+        localStorage.setItem(storageKey, target)
+      }
+    } catch {
+      // Preference stays for this page view when storage is unavailable.
+    }
+
+    applyColorSchemeMeta(target === system ? "light dark" : target)
+  }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={isDark ? "切换到浅色主题" : "切换到深色主题"}
-      onClick={toggleTheme}
-    >
-      {isDark ? <Moon /> : <Sun />}
+    <Button type="button" variant="ghost" size="icon" onClick={toggleTheme}>
+      <span className="theme-when-dark">
+        <Moon aria-hidden="true" />
+        <span className="sr-only">切换到浅色主题</span>
+      </span>
+      <span className="theme-when-light">
+        <Sun aria-hidden="true" />
+        <span className="sr-only">切换到深色主题</span>
+      </span>
     </Button>
   )
 }

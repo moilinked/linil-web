@@ -14,12 +14,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <AuthProvider initialUser={user}>
       <SiteThemeProvider>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){var dark=true;try{dark=localStorage.getItem("site-theme")!=="light"}catch(e){}document.body.classList.add("site-theme");document.body.classList.toggle("dark",dark)})()',
-          }}
-        />
         <div className="flex flex-col">
           <SiteHeader />
           <main className="flex flex-col">{children}</main>

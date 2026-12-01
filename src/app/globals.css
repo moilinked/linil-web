@@ -3,9 +3,23 @@
 @import "shadcn/tailwind.css";
 @import "katex/dist/katex.min.css";
 
-/* `dark:` utilities apply under a `.dark` ancestor. Public pages use it for the default
-   dark theme, and the admin shell toggles its own theme separately. */
-@custom-variant dark (&:is(.dark *));
+/* Public pages follow the system scheme unless `<meta name="color-scheme">` pins light or dark.
+   The admin shell keeps its own `.dark` class and is excluded from that system branch. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])):not(:has(.admin-theme)) & {
+      @slot;
+    }
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]):not(:has(.admin-theme)) & {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -67,82 +81,277 @@
 }
 
 :root {
-  color-scheme: light;
-  --background: #f4f7fb;
-  --foreground: #1e293b;
-  --heading: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0e7490;
-  --primary-hover: #155e75;
-  --primary-foreground: #f8fafc;
-  --secondary: #efe8f8;
-  --secondary-foreground: #3b2760;
-  --muted: #e7eef6;
-  --muted-foreground: #64748b;
-  --accent: #f8d5e2;
-  --accent-foreground: #4a2033;
-  --destructive: #dc2626;
-  --border: #d7e0ea;
-  --input: #d7e0ea;
-  --ring: #0e7490;
-  --chart-1: #0e7490;
-  --chart-2: #db2777;
-  --chart-3: #7c3aed;
-  --chart-4: #0891b2;
-  --chart-5: #64748b;
+  color-scheme: light dark;
+  --background-light: #f4f7fb;
+  --background-dark: #111827;
+  --foreground-light: #1e293b;
+  --foreground-dark: #e5e7eb;
+  --heading-light: #0f172a;
+  --heading-dark: #f9fafb;
+  --card-light: #ffffff;
+  --card-dark: #1f2937;
+  --card-foreground-light: #0f172a;
+  --card-foreground-dark: #f9fafb;
+  --popover-light: #ffffff;
+  --popover-dark: #1f2937;
+  --popover-foreground-light: #0f172a;
+  --popover-foreground-dark: #f9fafb;
+  --primary-light: #0e7490;
+  --primary-dark: #66d6f0;
+  --primary-hover-light: #155e75;
+  --primary-hover-dark: #83e0f5;
+  --primary-foreground-light: #f8fafc;
+  --primary-foreground-dark: #111827;
+  --secondary-light: #efe8f8;
+  --secondary-dark: #c2aae2;
+  --secondary-foreground-light: #3b2760;
+  --secondary-foreground-dark: #111827;
+  --muted-light: #e7eef6;
+  --muted-dark: #283548;
+  --muted-foreground-light: #64748b;
+  --muted-foreground-dark: #9ca3af;
+  --accent-light: #f8d5e2;
+  --accent-dark: #f4b9cd;
+  --accent-foreground-light: #4a2033;
+  --accent-foreground-dark: #111827;
+  --destructive-light: #dc2626;
+  --destructive-dark: #f87171;
+  --border-light: #d7e0ea;
+  --border-dark: #374151;
+  --input-light: #d7e0ea;
+  --input-dark: #374151;
+  --ring-light: #0e7490;
+  --ring-dark: #66d6f0;
+  --chart-1-light: #0e7490;
+  --chart-1-dark: #66d6f0;
+  --chart-2-light: #db2777;
+  --chart-2-dark: #f4b9cd;
+  --chart-3-light: #7c3aed;
+  --chart-3-dark: #c2aae2;
+  --chart-4-light: #0891b2;
+  --chart-4-dark: #83e0f5;
+  --chart-5-light: #64748b;
+  --chart-5-dark: #9ca3af;
+  --sidebar-light: #ffffff;
+  --sidebar-dark: #1f2937;
+  --sidebar-foreground-light: #1e293b;
+  --sidebar-foreground-dark: #e5e7eb;
+  --sidebar-primary-light: #0e7490;
+  --sidebar-primary-dark: #66d6f0;
+  --sidebar-primary-foreground-light: #f8fafc;
+  --sidebar-primary-foreground-dark: #111827;
+  --sidebar-accent-light: #e7eef6;
+  --sidebar-accent-dark: #283548;
+  --sidebar-accent-foreground-light: #0f172a;
+  --sidebar-accent-foreground-dark: #f9fafb;
+  --sidebar-border-light: #d7e0ea;
+  --sidebar-border-dark: #374151;
+  --sidebar-ring-light: #0e7490;
+  --sidebar-ring-dark: #66d6f0;
+  --shadow-panel-light: 0 8px 30px rgb(15 23 42 / 0.08);
+  --shadow-panel-dark: 0 8px 32px rgb(0 0 0 / 0.28);
+  --shadow-panel-strong-light: 0 12px 32px rgb(15 23 42 / 0.1);
+  --shadow-panel-strong-dark: 0 8px 32px rgb(0 0 0 / 0.4);
   --radius: 4px;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1e293b;
-  --sidebar-primary: #0e7490;
-  --sidebar-primary-foreground: #f8fafc;
-  --sidebar-accent: #e7eef6;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #d7e0ea;
-  --sidebar-ring: #0e7490;
-  --shadow-panel: 0 8px 30px rgb(15 23 42 / 0.08);
-  --shadow-panel-strong: 0 12px 32px rgb(15 23 42 / 0.1);
+  --background: var(--background-light);
+  --foreground: var(--foreground-light);
+  --heading: var(--heading-light);
+  --card: var(--card-light);
+  --card-foreground: var(--card-foreground-light);
+  --popover: var(--popover-light);
+  --popover-foreground: var(--popover-foreground-light);
+  --primary: var(--primary-light);
+  --primary-hover: var(--primary-hover-light);
+  --primary-foreground: var(--primary-foreground-light);
+  --secondary: var(--secondary-light);
+  --secondary-foreground: var(--secondary-foreground-light);
+  --muted: var(--muted-light);
+  --muted-foreground: var(--muted-foreground-light);
+  --accent: var(--accent-light);
+  --accent-foreground: var(--accent-foreground-light);
+  --destructive: var(--destructive-light);
+  --border: var(--border-light);
+  --input: var(--input-light);
+  --ring: var(--ring-light);
+  --chart-1: var(--chart-1-light);
+  --chart-2: var(--chart-2-light);
+  --chart-3: var(--chart-3-light);
+  --chart-4: var(--chart-4-light);
+  --chart-5: var(--chart-5-light);
+  --sidebar: var(--sidebar-light);
+  --sidebar-foreground: var(--sidebar-foreground-light);
+  --sidebar-primary: var(--sidebar-primary-light);
+  --sidebar-primary-foreground: var(--sidebar-primary-foreground-light);
+  --sidebar-accent: var(--sidebar-accent-light);
+  --sidebar-accent-foreground: var(--sidebar-accent-foreground-light);
+  --sidebar-border: var(--sidebar-border-light);
+  --sidebar-ring: var(--sidebar-ring-light);
+  --shadow-panel: var(--shadow-panel-light);
+  --shadow-panel-strong: var(--shadow-panel-strong-light);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
 }
 
-.site-theme.dark {
-  color-scheme: dark;
-  --background: #111827;
-  --foreground: #e5e7eb;
-  --heading: #f9fafb;
-  --card: #1f2937;
-  --card-foreground: #f9fafb;
-  --popover: #1f2937;
-  --popover-foreground: #f9fafb;
-  --primary: #66d6f0;
-  --primary-hover: #83e0f5;
-  --primary-foreground: #111827;
-  --secondary: #c2aae2;
-  --secondary-foreground: #111827;
-  --muted: #283548;
-  --muted-foreground: #9ca3af;
-  --accent: #f4b9cd;
-  --accent-foreground: #111827;
-  --destructive: #f87171;
-  --border: #374151;
-  --input: #374151;
-  --ring: #66d6f0;
-  --chart-1: #66d6f0;
-  --chart-2: #f4b9cd;
-  --chart-3: #c2aae2;
-  --chart-4: #83e0f5;
-  --chart-5: #9ca3af;
-  --sidebar: #1f2937;
-  --sidebar-foreground: #e5e7eb;
-  --sidebar-primary: #66d6f0;
-  --sidebar-primary-foreground: #111827;
-  --sidebar-accent: #283548;
-  --sidebar-accent-foreground: #f9fafb;
-  --sidebar-border: #374151;
-  --sidebar-ring: #66d6f0;
-  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.28);
-  --shadow-panel-strong: 0 8px 32px rgb(0 0 0 / 0.4);
+@supports (color: light-dark(white, black)) {
+  :root {
+    --background: light-dark(var(--background-light), var(--background-dark));
+    --foreground: light-dark(var(--foreground-light), var(--foreground-dark));
+    --heading: light-dark(var(--heading-light), var(--heading-dark));
+    --card: light-dark(var(--card-light), var(--card-dark));
+    --card-foreground: light-dark(var(--card-foreground-light), var(--card-foreground-dark));
+    --popover: light-dark(var(--popover-light), var(--popover-dark));
+    --popover-foreground: light-dark(var(--popover-foreground-light), var(--popover-foreground-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+    --primary-foreground: light-dark(var(--primary-foreground-light), var(--primary-foreground-dark));
+    --secondary: light-dark(var(--secondary-light), var(--secondary-dark));
+    --secondary-foreground: light-dark(var(--secondary-foreground-light), var(--secondary-foreground-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --muted-foreground: light-dark(var(--muted-foreground-light), var(--muted-foreground-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-foreground: light-dark(var(--accent-foreground-light), var(--accent-foreground-dark));
+    --destructive: light-dark(var(--destructive-light), var(--destructive-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --input: light-dark(var(--input-light), var(--input-dark));
+    --ring: light-dark(var(--ring-light), var(--ring-dark));
+    --chart-1: light-dark(var(--chart-1-light), var(--chart-1-dark));
+    --chart-2: light-dark(var(--chart-2-light), var(--chart-2-dark));
+    --chart-3: light-dark(var(--chart-3-light), var(--chart-3-dark));
+    --chart-4: light-dark(var(--chart-4-light), var(--chart-4-dark));
+    --chart-5: light-dark(var(--chart-5-light), var(--chart-5-dark));
+    --sidebar: light-dark(var(--sidebar-light), var(--sidebar-dark));
+    --sidebar-foreground: light-dark(var(--sidebar-foreground-light), var(--sidebar-foreground-dark));
+    --sidebar-primary: light-dark(var(--sidebar-primary-light), var(--sidebar-primary-dark));
+    --sidebar-primary-foreground: light-dark(
+      var(--sidebar-primary-foreground-light),
+      var(--sidebar-primary-foreground-dark)
+    );
+    --sidebar-accent: light-dark(var(--sidebar-accent-light), var(--sidebar-accent-dark));
+    --sidebar-accent-foreground: light-dark(
+      var(--sidebar-accent-foreground-light),
+      var(--sidebar-accent-foreground-dark)
+    );
+    --sidebar-border: light-dark(var(--sidebar-border-light), var(--sidebar-border-dark));
+    --sidebar-ring: light-dark(var(--sidebar-ring-light), var(--sidebar-ring-dark));
+  }
+}
+
+@supports not (color: light-dark(white, black)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+      --background: var(--background-dark);
+      --foreground: var(--foreground-dark);
+      --heading: var(--heading-dark);
+      --card: var(--card-dark);
+      --card-foreground: var(--card-foreground-dark);
+      --popover: var(--popover-dark);
+      --popover-foreground: var(--popover-foreground-dark);
+      --primary: var(--primary-dark);
+      --primary-hover: var(--primary-hover-dark);
+      --primary-foreground: var(--primary-foreground-dark);
+      --secondary: var(--secondary-dark);
+      --secondary-foreground: var(--secondary-foreground-dark);
+      --muted: var(--muted-dark);
+      --muted-foreground: var(--muted-foreground-dark);
+      --accent: var(--accent-dark);
+      --accent-foreground: var(--accent-foreground-dark);
+      --destructive: var(--destructive-dark);
+      --border: var(--border-dark);
+      --input: var(--input-dark);
+      --ring: var(--ring-dark);
+      --chart-1: var(--chart-1-dark);
+      --chart-2: var(--chart-2-dark);
+      --chart-3: var(--chart-3-dark);
+      --chart-4: var(--chart-4-dark);
+      --chart-5: var(--chart-5-dark);
+      --sidebar: var(--sidebar-dark);
+      --sidebar-foreground: var(--sidebar-foreground-dark);
+      --sidebar-primary: var(--sidebar-primary-dark);
+      --sidebar-primary-foreground: var(--sidebar-primary-foreground-dark);
+      --sidebar-accent: var(--sidebar-accent-dark);
+      --sidebar-accent-foreground: var(--sidebar-accent-foreground-dark);
+      --sidebar-border: var(--sidebar-border-dark);
+      --sidebar-ring: var(--sidebar-ring-dark);
+    }
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --background: var(--background-dark);
+    --foreground: var(--foreground-dark);
+    --heading: var(--heading-dark);
+    --card: var(--card-dark);
+    --card-foreground: var(--card-foreground-dark);
+    --popover: var(--popover-dark);
+    --popover-foreground: var(--popover-foreground-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --primary-foreground: var(--primary-foreground-dark);
+    --secondary: var(--secondary-dark);
+    --secondary-foreground: var(--secondary-foreground-dark);
+    --muted: var(--muted-dark);
+    --muted-foreground: var(--muted-foreground-dark);
+    --accent: var(--accent-dark);
+    --accent-foreground: var(--accent-foreground-dark);
+    --destructive: var(--destructive-dark);
+    --border: var(--border-dark);
+    --input: var(--input-dark);
+    --ring: var(--ring-dark);
+    --chart-1: var(--chart-1-dark);
+    --chart-2: var(--chart-2-dark);
+    --chart-3: var(--chart-3-dark);
+    --chart-4: var(--chart-4-dark);
+    --chart-5: var(--chart-5-dark);
+    --sidebar: var(--sidebar-dark);
+    --sidebar-foreground: var(--sidebar-foreground-dark);
+    --sidebar-primary: var(--sidebar-primary-dark);
+    --sidebar-primary-foreground: var(--sidebar-primary-foreground-dark);
+    --sidebar-accent: var(--sidebar-accent-dark);
+    --sidebar-accent-foreground: var(--sidebar-accent-foreground-dark);
+    --sidebar-border: var(--sidebar-border-dark);
+    --sidebar-ring: var(--sidebar-ring-dark);
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    --background: var(--background-light);
+    --foreground: var(--foreground-light);
+    --heading: var(--heading-light);
+    --card: var(--card-light);
+    --card-foreground: var(--card-foreground-light);
+    --popover: var(--popover-light);
+    --popover-foreground: var(--popover-foreground-light);
+    --primary: var(--primary-light);
+    --primary-hover: var(--primary-hover-light);
+    --primary-foreground: var(--primary-foreground-light);
+    --secondary: var(--secondary-light);
+    --secondary-foreground: var(--secondary-foreground-light);
+    --muted: var(--muted-light);
+    --muted-foreground: var(--muted-foreground-light);
+    --accent: var(--accent-light);
+    --accent-foreground: var(--accent-foreground-light);
+    --destructive: var(--destructive-light);
+    --border: var(--border-light);
+    --input: var(--input-light);
+    --ring: var(--ring-light);
+    --chart-1: var(--chart-1-light);
+    --chart-2: var(--chart-2-light);
+    --chart-3: var(--chart-3-light);
+    --chart-4: var(--chart-4-light);
+    --chart-5: var(--chart-5-light);
+    --sidebar: var(--sidebar-light);
+    --sidebar-foreground: var(--sidebar-foreground-light);
+    --sidebar-primary: var(--sidebar-primary-light);
+    --sidebar-primary-foreground: var(--sidebar-primary-foreground-light);
+    --sidebar-accent: var(--sidebar-accent-light);
+    --sidebar-accent-foreground: var(--sidebar-accent-foreground-light);
+    --sidebar-border: var(--sidebar-border-light);
+    --sidebar-ring: var(--sidebar-ring-light);
+  }
 }
 
 @layer base {
@@ -162,6 +371,7 @@
   }
   html {
     @apply font-sans;
+    container-type: scroll-state;
   }
   h1,
   h2,
@@ -315,7 +525,26 @@
   --sidebar-ring: var(--ring);
 }
 
-body.site-theme.dark {
+@media (prefers-color-scheme: dark) {
+  :root.site-theme:not(:has(> head > meta[name="color-scheme"][content="light"])) body {
+    --shadow-panel: var(--shadow-panel-dark);
+    --shadow-panel-strong: var(--shadow-panel-strong-dark);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--primary) 14%, var(--background)) 0%,
+      color-mix(in srgb, var(--secondary) 10%, var(--background)) 48%,
+      var(--background) 100%
+    );
+  }
+
+  :root.site-theme:not(:has(> head > meta[name="color-scheme"][content="light"])) .page-decor {
+    opacity: 0.58;
+  }
+}
+
+:root.site-theme:has(> head > meta[name="color-scheme"][content="dark"]) body {
+  --shadow-panel: var(--shadow-panel-dark);
+  --shadow-panel-strong: var(--shadow-panel-strong-dark);
   background-image: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--primary) 14%, var(--background)) 0%,
@@ -324,8 +553,13 @@ body.site-theme.dark {
   );
 }
 
-body.site-theme.dark .page-decor {
+:root.site-theme:has(> head > meta[name="color-scheme"][content="dark"]) .page-decor {
   opacity: 0.58;
+}
+
+:root.site-theme:has(> head > meta[name="color-scheme"][content="light"]) body {
+  --shadow-panel: var(--shadow-panel-light);
+  --shadow-panel-strong: var(--shadow-panel-strong-light);
 }
 
 body.admin-theme {
@@ -463,8 +697,18 @@ body.admin-theme .page-decor {
   text-decoration: var(--shiki-light-text-decoration);
 }
 
-.site-theme.dark .note-body .shiki,
-.site-theme.dark .note-body .shiki span,
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .site-theme .note-body .shiki,
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .site-theme .note-body .shiki span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+    text-decoration: var(--shiki-dark-text-decoration);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .site-theme .note-body .shiki,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .site-theme .note-body .shiki span,
 .admin-theme.dark .note-body .shiki,
 .admin-theme.dark .note-body .shiki span {
   color: var(--shiki-dark);
@@ -545,11 +789,75 @@ body.admin-theme .page-decor {
   }
 }
 
+.theme-when-dark {
+  display: none;
+}
+
+.theme-when-light {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-when-light {
+    display: none;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-when-dark {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-when-light {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-when-dark {
+  display: inline-flex;
+}
+
+.scroll-sentinel {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
 .back-to-top {
+  visibility: visible;
+  opacity: 1;
   animation-name: back-to-top-progress;
   animation-timing-function: linear;
   animation-fill-mode: both;
   animation-timeline: scroll(root);
+}
+
+@supports (container-type: scroll-state) {
+  .back-to-top {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @container scroll-state(scrollable: top) {
+    .back-to-top {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+html.back-to-top-fallback .back-to-top {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.back-to-top-fallback.scrolled .back-to-top {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .resume-profile {
