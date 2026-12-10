@@ -15,7 +15,7 @@ export const adminNavigation: AdminNavItem[] = [
 
 export const adminSiteLink = {
   title: "Site",
-  href: "/chat",
+  href: "/notes",
   icon: Globe,
 } as const
 

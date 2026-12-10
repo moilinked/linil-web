@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Layers, MessageSquare, NotebookPen, type LucideIcon } from "lucide-react"
+import { Hexagon, Layers, NotebookPen, type LucideIcon } from "lucide-react"
 
 import { BrandLogo } from "@/components/layout/brand-logo"
 import {
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils"
 const navigationIcons: Record<(typeof siteConfig.navigation)[number]["href"], LucideIcon> = {
   "/notes": NotebookPen,
   "/works": Layers,
-  "/chat": MessageSquare,
+  "/divination": Hexagon,
 }
 
 function LogoMark() {
@@ -37,7 +37,7 @@ export function SiteLogo() {
   return (
     <>
       <Link
-        href="/chat"
+        href="/notes"
         aria-label={siteConfig.name}
         className="hidden w-fit rounded-full transition-opacity outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex"
       >

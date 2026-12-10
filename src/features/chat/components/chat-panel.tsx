@@ -13,6 +13,7 @@ import {
   PlusIcon,
   Square,
   TelescopeIcon,
+  XIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -53,6 +54,7 @@ import {
   updateConversationTitle,
 } from "@/features/chat/conversation-api"
 import type { ChatMessage } from "@/features/chat/types"
+import { cn } from "@/lib/utils"
 
 function ChatEmptyState({ title, description }: { title: string; description: string }) {
   return (
@@ -84,7 +86,15 @@ function toErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
 }
 
-export function ChatPanel() {
+export function ChatPanel({
+  className,
+  panelClassName,
+  onClose,
+}: {
+  className?: string
+  panelClassName?: string
+  onClose?: () => void
+} = {}) {
   const { isAuthenticated, user } = useAuth()
   const [state, dispatch] = useReducer(chatReducer, isAuthenticated, createInitialChatState)
   const [input, setInput] = useState("")
@@ -268,8 +278,13 @@ export function ChatPanel() {
   const canClearConversation = isAuthenticated && Boolean(conversationId) && (messages.length > 0 || isStreaming)
 
   return (
-    <section className="flex h-full min-h-0 flex-1 overflow-hidden px-4 pb-8 sm:px-6">
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-217.5 flex-1 flex-col overflow-hidden rounded-[24px] border border-border bg-card/90 p-4 shadow-(--shadow-panel) backdrop-blur-md transition-shadow focus-within:shadow-(--shadow-panel-strong) sm:p-6.25">
+    <section className={cn("flex h-full min-h-0 flex-1 overflow-hidden px-4 pb-8 sm:px-6", className)}>
+      <div
+        className={cn(
+          "mx-auto flex h-full min-h-0 w-full max-w-217.5 flex-1 flex-col overflow-hidden rounded-[24px] border border-border bg-card/90 p-4 shadow-(--shadow-panel) backdrop-blur-md transition-shadow focus-within:shadow-(--shadow-panel-strong) sm:p-6.25",
+          panelClassName,
+        )}
+      >
         <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-3 py-2">
           <div className="min-w-0 flex-1">
             <ConversationTitle
@@ -279,21 +294,18 @@ export function ChatPanel() {
               onSave={handleRename}
             />
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Clear conversation"
-            className="size-8 shrink-0 cursor-pointer rounded-full"
-            disabled={!canClearConversation || phase === "hydrating" || isClearing}
-            onClick={() => setIsClearOpen(true)}
-          >
-            {isClearing ? (
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <Eraser aria-hidden="true" className="size-4" />
-            )}
-          </Button>
+          {onClose ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close chat"
+              className="size-8 shrink-0 cursor-pointer rounded-full"
+              onClick={onClose}
+            >
+              <XIcon aria-hidden="true" className="size-4" />
+            </Button>
+          ) : null}
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -373,9 +385,9 @@ export function ChatPanel() {
                       type="button"
                       size="icon-sm"
                       variant="outline"
-                      aria-label="Add files"
+                      aria-label="Chat actions"
                       className="size-8 rounded-full border-border bg-background"
-                      disabled={isInputLocked || isStreaming}
+                      disabled={isInputLocked}
                     />
                   }
                 >
@@ -398,6 +410,15 @@ export function ChatPanel() {
                   <DropdownMenuItem>
                     <GlobeIcon />
                     Web Search
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={!canClearConversation || phase === "hydrating" || isClearing}
+                    onClick={() => setIsClearOpen(true)}
+                  >
+                    {isClearing ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <Eraser />}
+                    Clear conversation
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

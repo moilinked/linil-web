@@ -6,6 +6,7 @@ import { SiteThemeProvider } from "@/components/layout/site-theme"
 import { getUmamiTracking } from "@/config/umami"
 import { AuthProvider } from "@/features/auth/components/auth-provider"
 import { getSessionUser } from "@/features/auth/session"
+import { ChatLauncher } from "@/features/chat/components/chat-launcher"
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const user = await getSessionUser()
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           <main className="flex flex-col">{children}</main>
           <SiteFooter />
+          <ChatLauncher />
         </div>
       </SiteThemeProvider>
       <Script defer src={umami.scriptSrc} data-website-id={umami.websiteId} strategy="afterInteractive" />
