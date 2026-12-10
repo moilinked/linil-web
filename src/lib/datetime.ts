@@ -43,3 +43,23 @@ export function formatDate(value?: string | number | Date | null) {
     return ""
   }
 }
+
+export function isPublishedWithinDays(value?: string | number | Date | null, days = 7) {
+  if (!value || days < 0) {
+    return false
+  }
+
+  try {
+    const api = temporalApi()
+    const published = plainDateFromValue(value, api)
+    if (!published) {
+      return false
+    }
+
+    const today = api.Now.zonedDateTimeISO(siteTimeZone).toPlainDate()
+    const elapsed = today.since(published, { largestUnit: "day" })
+    return elapsed.days >= 0 && elapsed.days <= days
+  } catch {
+    return false
+  }
+}

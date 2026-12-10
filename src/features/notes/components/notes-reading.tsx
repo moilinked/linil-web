@@ -11,7 +11,7 @@ import { fileUrl } from "@/features/admin/files/files-api"
 import { tagLabel } from "@/features/admin/articles/tags"
 import { listNotes } from "@/features/notes/notes-api"
 import type { PublicNote } from "@/features/notes/types"
-import { formatDate } from "@/lib/datetime"
+import { formatDate, isPublishedWithinDays } from "@/lib/datetime"
 
 export function NotesReading({ tag = "" }: { tag?: string }) {
   const [notes, setNotes] = useState<PublicNote[]>([])
@@ -85,8 +85,13 @@ export function NotesReading({ tag = "" }: { tag?: string }) {
         <p className="text-sm text-muted-foreground">{tag ? "No notes with this tag." : "No notes yet."}</p>
       ) : (
         <div className="flex flex-col gap-4">
-          {notes.map((note) => (
-            <ReadingCard key={note.id} note={note} featured={false} />
+          {notes.map((note, index) => (
+            <ReadingCard
+              key={note.id}
+              note={note}
+              featured={false}
+              isNew={index === 0 || isPublishedWithinDays(note.publishedAt)}
+            />
           ))}
         </div>
       )}
@@ -105,7 +110,7 @@ export function NotesReading({ tag = "" }: { tag?: string }) {
   )
 }
 
-function ReadingCard({ note, featured }: { note: PublicNote; featured: boolean }) {
+function ReadingCard({ note, featured, isNew }: { note: PublicNote; featured: boolean; isNew: boolean }) {
   const [coverFailed, setCoverFailed] = useState(false)
   const title = note.title || "Untitled"
   const publishedAt = formatDate(note.publishedAt)
@@ -119,10 +124,15 @@ function ReadingCard({ note, featured }: { note: PublicNote; featured: boolean }
       <article
         className={
           featured
-            ? "flex flex-col gap-6 rounded-2xl border border-border bg-card/90 p-6 shadow-(--shadow-panel) transition duration-200 group-hover:-translate-y-1 group-hover:shadow-(--shadow-panel-strong) sm:p-8"
-            : "flex flex-col gap-5 rounded-2xl border border-border bg-card/80 p-5 shadow-(--shadow-panel) transition duration-200 group-hover:-translate-y-1 group-hover:bg-card group-hover:shadow-(--shadow-panel-strong)"
+            ? "relative flex flex-col gap-6 rounded-2xl border border-border bg-card/90 p-6 shadow-(--shadow-panel) transition duration-200 group-hover:-translate-y-1 group-hover:shadow-(--shadow-panel-strong) sm:p-8"
+            : "relative flex flex-col gap-5 rounded-2xl border border-border bg-card/80 p-5 shadow-(--shadow-panel) transition duration-200 group-hover:-translate-y-1 group-hover:bg-card group-hover:shadow-(--shadow-panel-strong)"
         }
       >
+        {isNew ? (
+          <span className="pointer-events-none absolute -top-px -right-px rounded-tr-2xl rounded-bl-md bg-primary px-2.5 py-1 text-xs font-semibold tracking-wide text-primary-foreground uppercase">
+            New
+          </span>
+        ) : null}
         <div
           className={
             featured
