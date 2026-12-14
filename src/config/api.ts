@@ -1,13 +1,15 @@
-export type BackendService = "chat" | "site"
+export type BackendService = "chat" | "site" | "yigua"
 
 const localDevUrls: Record<BackendService, string> = {
   chat: "http://localhost:9998",
   site: "http://localhost:9997",
+  yigua: "http://localhost:8082",
 }
 
 const envNames: Record<BackendService, string> = {
   chat: "CHAT_API_URL",
   site: "SITE_API_URL",
+  yigua: "YIGUA_API_URL",
 }
 
 export function backendConfigName(service: BackendService) {

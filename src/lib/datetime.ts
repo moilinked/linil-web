@@ -27,6 +27,24 @@ function plainDateFromValue(value: string | number | Date, api: TemporalApi) {
   return api.Instant.fromEpochMilliseconds(epoch).toZonedDateTimeISO(siteTimeZone).toPlainDate()
 }
 
+export function formatDateTime(value?: string | number | Date | null) {
+  if (!value) {
+    return ""
+  }
+
+  try {
+    const epoch = value instanceof Date ? value.getTime() : typeof value === "number" ? value : Date.parse(value)
+    if (!Number.isFinite(epoch)) {
+      return ""
+    }
+
+    const zoned = temporalApi().Instant.fromEpochMilliseconds(epoch).toZonedDateTimeISO(siteTimeZone)
+    return `${zoned.year}/${pad(zoned.month)}/${pad(zoned.day)} ${pad(zoned.hour)}:${pad(zoned.minute)}`
+  } catch {
+    return ""
+  }
+}
+
 export function formatDate(value?: string | number | Date | null) {
   if (!value) {
     return ""

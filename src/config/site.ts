@@ -5,9 +5,9 @@ export const siteConfig = {
   logoKey: "oilinil-logo",
   faviconKey: "favicon.ico",
   navigation: [
-    { href: "/notes", label: "Notes" },
-    { href: "/works", label: "Works" },
-    { href: "/divination", label: "Divination" },
+    { href: "/divination", label: "起一卦" },
+    { href: "/notes", label: "笔记" },
+    { href: "/works", label: "作品" },
   ],
   beian: {
     number: "粤ICP备2024331316号-3",

@@ -26,7 +26,7 @@ pnpm dev
 
 ## 环境变量
 
-`CHAT_API_URL` 指向 chat 后端，`SITE_API_URL` 指向 site 后端。具体地址放在 `.env.development` 或部署用的 `.env` 中，只在 Next.js 服务端读取。浏览器仍请求本站 `/api/*`，由 Route Handler 按路径转发：登录和账号走 site，对话和会话走 chat。这样不会把真实后端地址暴露给浏览器，也不需要为浏览器配置跨域。未设置 `CHAT_API_URL` 时仍兼容旧变量 `API_URL`。
+`CHAT_API_URL` 指向 chat 后端，`SITE_API_URL` 指向 site 后端，`YIGUA_API_URL` 指向起卦服务。具体地址放在 `.env.development` 或部署用的 `.env` 中，只在 Next.js 服务端读取。浏览器仍请求本站 `/api/*`，由 Route Handler 按路径转发：登录和账号走 site，对话和会话走 chat，卦象说明走 yigua。这样不会把真实后端地址暴露给浏览器，也不需要为浏览器配置跨域。未设置 `CHAT_API_URL` 时仍兼容旧变量 `API_URL`。开发时未设置 `YIGUA_API_URL` 则使用 `http://localhost:8082`。
 
 ## 项目结构
 

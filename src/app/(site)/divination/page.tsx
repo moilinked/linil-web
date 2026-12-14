@@ -1,18 +1,12 @@
 import type { Metadata } from "next"
 
-import { ContentPlaceholder } from "@/components/content/content-placeholder"
+import { CoinCast } from "@/features/divination/components/coin-cast"
 
 export const metadata: Metadata = {
   title: "Divination",
-  description: "One hexagram a day",
+  description: "Cast three coins and read the line.",
 }
 
 export default function DivinationPage() {
-  return (
-    <ContentPlaceholder
-      eyebrow="Divination"
-      title="Coming soon"
-      description="Content coming soon."
-    />
-  )
+  return <CoinCast />
 }

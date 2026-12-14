@@ -8,6 +8,9 @@ interface ProxyAuthenticatedRequestInit {
   body?: BodyInit
   headers?: Record<string, string>
   service?: BackendService
+  // 上游拒绝令牌时是否清掉本站登录。说明服务的验签配置可能和登录服务不一致，不能据此注销。
+  clearSessionOnUnauthorized?: boolean
+  unauthorizedError?: string
 }
 
 // Per the fetch spec these statuses must not carry a body; constructing one would throw.
@@ -16,6 +19,7 @@ const bodilessStatuses = new Set([204, 205, 304])
 const connectionErrors: Record<BackendService, string> = {
   chat: "Unable to connect to the Chat Agent backend",
   site: "Unable to connect to the site backend",
+  yigua: "Unable to connect to the yigua backend",
 }
 
 type BackendUrlResult = { ok: true; url: URL } | { ok: false; error: NextResponse }
@@ -80,8 +84,16 @@ export async function proxyAuthenticatedRequest(
       signal: request.signal,
     })
 
-    if (response.status === 401) {
+    if (response.status === 401 && init?.clearSessionOnUnauthorized !== false) {
       await clearAuthCookies()
+    }
+
+    if (response.status === 401 && init?.unauthorizedError) {
+      await response.body?.cancel()
+      return NextResponse.json(
+        { error: init.unauthorizedError },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      )
     }
 
     const responseBody = bodilessStatuses.has(response.status) ? null : await response.text()
