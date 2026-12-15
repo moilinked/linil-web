@@ -71,13 +71,9 @@ function ChatEmptyState({ title, description }: { title: string; description: st
 function getTimeOfDayGreeting() {
   const hour = new Date().getHours()
 
-  if (hour < 12) {
-    return "Morning"
-  }
+  if (hour < 12) return "Morning"
 
-  if (hour < 18) {
-    return "Afternoon"
-  }
+  if (hour < 18) return "Afternoon"
 
   return "Evening"
 }

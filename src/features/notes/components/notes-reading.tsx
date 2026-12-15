@@ -198,7 +198,7 @@ function ReadingCard({ note, featured, isNew }: { note: PublicNote; featured: bo
         {note.tags.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {note.tags.map((tag) => (
-              <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground/80">
+              <span key={tag} className="rounded-full border border-muted-foreground bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
                 {tagLabel(tag)}
               </span>
             ))}

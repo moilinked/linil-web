@@ -46,7 +46,7 @@ export function NoteArticle({ note, html }: { note: PublicNoteDetail; html: stri
               <Link
                 key={tag}
                 href={noteTagHref(tag)}
-                className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground/80 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="rounded-full border border-muted-foreground bg-secondary px-2 py-0.5 text-xs text-secondary-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {tagLabel(tag)}
               </Link>
