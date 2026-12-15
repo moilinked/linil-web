@@ -127,3 +127,35 @@ export function readHexagram(lines: CoinThrow[]) {
     statement: entry.statement,
   }
 }
+
+function trigramBits(id: TrigramId) {
+  return [0, 1, 2].map((offset) => ((id >> offset) & 1) === 1)
+}
+
+const trigramGuideOrder = [7, 0, 1, 4, 5, 2, 3, 6] as const satisfies readonly TrigramId[]
+
+export function listTrigrams() {
+  return trigramGuideOrder.map((id) => ({
+    id,
+    name: trigramNames[id],
+    image: naturalImages[id],
+    lines: trigramBits(id),
+  }))
+}
+
+export function listHexagrams() {
+  return Object.entries(hexagrams).map(([key, entry], index) => {
+    const [upper, lower] = key.split("-").map(Number) as [TrigramId, TrigramId]
+
+    return {
+      index: index + 1,
+      name: entry.name,
+      fullName: `${naturalImages[upper]}${naturalImages[lower]}${entry.name}`,
+      upper: trigramNames[upper],
+      lower: trigramNames[lower],
+      upperImage: naturalImages[upper],
+      lowerImage: naturalImages[lower],
+      lines: [...trigramBits(lower), ...trigramBits(upper)],
+    }
+  })
+}

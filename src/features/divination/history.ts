@@ -24,6 +24,26 @@ export type HistoryResult =
   | { ok: true; page: DivinationHistoryPage }
   | { ok: false; aborted: boolean; message: string }
 
+export type DeleteHistoryResult = { ok: true } | { ok: false; missing: boolean; message: string }
+
+export async function deleteHistory(id: string): Promise<DeleteHistoryResult> {
+  try {
+    const response = await fetch(`/api/divinations/${encodeURIComponent(id)}`, { method: "DELETE" })
+    if (response.ok) {
+      return { ok: true }
+    }
+
+    const payload = (await response.json().catch(() => null)) as { error?: unknown } | null
+    return {
+      ok: false,
+      missing: response.status === 404,
+      message: deleteHistoryError(response.status, payload?.error),
+    }
+  } catch {
+    return { ok: false, missing: false, message: "删除失败，请稍后再试" }
+  }
+}
+
 export async function requestHistory(page: number, pageSize: number, signal?: AbortSignal): Promise<HistoryResult> {
   try {
     const response = await fetch(`/api/divinations?page=${page}&page_size=${pageSize}`, {
@@ -137,6 +157,22 @@ function isCount(value: unknown): value is number {
 
 function text(value: unknown) {
   return typeof value === "string" ? value : ""
+}
+
+function deleteHistoryError(status: number, error: unknown) {
+  if (status === 401 && error === "valid Bearer token required") {
+    return "请先登录后再删除"
+  }
+  if (status === 401) {
+    return "历史服务没有接受当前登录状态"
+  }
+  if (status === 400) {
+    return "记录编号不正确"
+  }
+  if (status === 404) {
+    return "这条记录已经不在"
+  }
+  return "删除失败，请稍后再试"
 }
 
 function historyError(status: number, error: unknown) {

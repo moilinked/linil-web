@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
 import { isChangingLine, isYangLine, lineName, lineTitles, type CoinThrow } from "@/features/divination/cast"
 import {
+  deleteHistory,
   historyPageSize,
   requestHistory,
   throwsFromSums,
@@ -81,6 +83,8 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
 
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<DivinationHistoryItem | null>(null)
+  const [deletingId, setDeletingId] = useState("")
+  const [deleteError, setDeleteError] = useState("")
   const pageCount = Math.max(1, Math.ceil(total / (pageSize || historyPageSize)))
   const showPager = total > 0 && (total > pageSize || page > 1)
 
@@ -98,6 +102,35 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
   function closeHistory() {
     setOpen(false)
     setSelected(null)
+    setDeleteError("")
+  }
+
+  async function removeHistory(item: DivinationHistoryItem) {
+    if (deletingId) {
+      return
+    }
+
+    setDeletingId(item.id)
+    setDeleteError("")
+    const result = await deleteHistory(item.id)
+    setDeletingId("")
+    if (!result.ok) {
+      setDeleteError(result.message)
+      if (result.missing) {
+        setAttempt((current) => current + 1)
+      }
+      return
+    }
+
+    toast.success("已删除")
+    if (selected?.id === item.id) {
+      setSelected(null)
+    }
+    if (items.length === 1 && page > 1) {
+      setPage(page - 1)
+      return
+    }
+    setAttempt((current) => current + 1)
   }
 
   return (
@@ -126,11 +159,21 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
                 selectedId={shown?.id ?? ""}
                 onPage={changePage}
                 onRetry={() => setAttempt((current) => current + 1)}
-                onOpen={setSelected}
+                onOpen={(item) => {
+                  setDeleteError("")
+                  setSelected(item)
+                }}
               />
             </div>
             <div className="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-              {shown ? <HistoryDetail item={shown} /> : null}
+              {shown ? (
+                <HistoryDetail
+                  item={shown}
+                  deleting={deletingId === shown.id}
+                  error={deleteError}
+                  onDelete={() => void removeHistory(shown)}
+                />
+              ) : null}
             </div>
           </div>
         ) : (
@@ -192,15 +235,7 @@ function HistoryBody({
       {!error && !loading && items.length === 0 && total > 0 ? (
         <p className="text-sm text-muted-foreground">这一页没有记录。</p>
       ) : null}
-      {items.length > 0 ? (
-        <ul className="flex touch-manipulation snap-x snap-mandatory [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain sm:snap-none sm:[scrollbar-width:auto] sm:flex-col sm:overflow-visible sm:overscroll-x-auto [&::-webkit-scrollbar]:hidden sm:[&::-webkit-scrollbar]:block">
-          {items.map((item) => (
-            <li key={item.id} className="w-44 max-w-full shrink-0 snap-start sm:w-full sm:shrink">
-              <HistoryButton item={item} selected={item.id === selectedId} onOpen={onOpen} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {items.length > 0 ? <HistoryStrip items={items} selectedId={selectedId} onOpen={onOpen} /> : null}
       {showPager ? (
         <nav aria-label="历史分页" className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="outline" disabled={loading || page <= 1} onClick={() => onPage(page - 1)}>
@@ -220,6 +255,106 @@ function HistoryBody({
         </nav>
       ) : null}
     </>
+  )
+}
+
+function HistoryStrip({
+  items,
+  selectedId,
+  onOpen,
+}: {
+  items: DivinationHistoryItem[]
+  selectedId: string
+  onOpen: (item: DivinationHistoryItem) => void
+}) {
+  const listRef = useRef<HTMLUListElement>(null)
+
+  useEffect(() => {
+    const scroller = listRef.current
+    if (!scroller) {
+      return
+    }
+
+    let pointerId = -1
+    let startX = 0
+    let startScroll = 0
+    let moved = false
+
+    const finish = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) {
+        return
+      }
+
+      pointerId = -1
+      if (scroller.hasPointerCapture(event.pointerId)) {
+        scroller.releasePointerCapture(event.pointerId)
+      }
+      if (!moved) {
+        return
+      }
+
+      const stopClick = (clickEvent: MouseEvent) => {
+        clickEvent.preventDefault()
+        clickEvent.stopPropagation()
+      }
+      scroller.addEventListener("click", stopClick, { capture: true, once: true })
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || scroller.scrollWidth <= scroller.clientWidth) {
+        return
+      }
+
+      pointerId = event.pointerId
+      startX = event.clientX
+      startScroll = scroller.scrollLeft
+      moved = false
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) {
+        return
+      }
+
+      const distance = event.clientX - startX
+      if (!moved && Math.abs(distance) <= 4) {
+        return
+      }
+
+      if (!moved) {
+        moved = true
+        try {
+          scroller.setPointerCapture(event.pointerId)
+        } catch {
+          // A mouse drag still scrolls when capture is unavailable.
+        }
+      }
+      scroller.scrollLeft = startScroll - distance
+    }
+
+    scroller.addEventListener("pointerdown", onPointerDown)
+    scroller.addEventListener("pointermove", onPointerMove)
+    scroller.addEventListener("pointerup", finish)
+    scroller.addEventListener("pointercancel", finish)
+    return () => {
+      scroller.removeEventListener("pointerdown", onPointerDown)
+      scroller.removeEventListener("pointermove", onPointerMove)
+      scroller.removeEventListener("pointerup", finish)
+      scroller.removeEventListener("pointercancel", finish)
+    }
+  }, [])
+
+  return (
+    <ul
+      ref={listRef}
+      className="flex cursor-grab touch-pan-x scrollbar-none gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none active:cursor-grabbing sm:cursor-auto sm:touch-auto sm:scrollbar-auto sm:flex-col sm:overflow-x-visible sm:overflow-y-visible sm:overscroll-x-auto sm:select-auto sm:active:cursor-auto [&::-webkit-scrollbar]:hidden sm:[&::-webkit-scrollbar]:block"
+    >
+      {items.map((item) => (
+        <li key={item.id} className="w-44 max-w-full shrink-0 sm:w-full sm:shrink">
+          <HistoryButton item={item} selected={item.id === selectedId} onOpen={onOpen} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -263,7 +398,7 @@ function HistoryButton({
       type="button"
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "flex w-full flex-col items-start gap-1 rounded-xl border px-3 py-2 text-left text-sm hover:bg-muted",
+        "flex h-full w-full touch-pan-x flex-col items-start gap-1 rounded-xl border px-3 py-2 text-left text-sm hover:bg-muted sm:touch-auto",
         selected ? "border-foreground bg-muted" : "border-border",
       )}
       onClick={() => onOpen(item)}
@@ -315,6 +450,26 @@ function HistoryDialog({
   }, [open])
 
   useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    const previousPadding = root.style.paddingRight
+    const scrollbar = window.innerWidth - root.clientWidth
+    root.style.overflow = "hidden"
+    if (scrollbar > 0) {
+      root.style.paddingRight = `${scrollbar}px`
+    }
+
+    return () => {
+      root.style.overflow = previousOverflow
+      root.style.paddingRight = previousPadding
+    }
+  }, [open])
+
+  useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog || "closedBy" in HTMLDialogElement.prototype) {
       return
@@ -352,20 +507,24 @@ function HistoryDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       closedby="any"
-      className="fixed top-15 right-0 bottom-0 left-0 z-50 h-[calc(100dvh-3.75rem)] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50 motion-safe:open:animate-in motion-safe:open:duration-300 motion-safe:open:slide-in-from-bottom sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:w-[min(48rem,calc(100%-3rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:motion-safe:open:animate-none [&:modal]:overscroll-contain"
+      className="fixed top-15 right-0 bottom-0 left-0 z-50 h-[calc(100dvh-3.75rem)] w-full max-w-full overflow-hidden overscroll-contain rounded-t-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50 open:flex open:flex-col motion-safe:open:animate-in motion-safe:open:duration-300 motion-safe:open:slide-in-from-bottom sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:w-[min(48rem,calc(100%-3rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:motion-safe:open:animate-none [&:modal]:overscroll-contain"
       onClose={onClose}
     >
       {open ? (
         <>
-          <form method="dialog" className="absolute top-2 right-2">
-            <Button type="submit" variant="ghost" size="sm" autoFocus>
-              关闭
-            </Button>
-          </form>
-          <h1 id={titleId} ref={headingRef} tabIndex={-1} className="pr-16 text-base font-medium">
-            历史记录
-          </h1>
-          <div className="mt-3">{children}</div>
+          <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4">
+            <h1 id={titleId} ref={headingRef} tabIndex={-1} className="text-base font-medium">
+              历史记录
+            </h1>
+            <form method="dialog">
+              <Button type="submit" variant="ghost" size="sm" autoFocus>
+                关闭
+              </Button>
+            </form>
+          </div>
+          <div className="mt-3 min-h-0 overflow-y-auto overscroll-contain">
+            <div className="px-4 pb-4">{children}</div>
+          </div>
         </>
       ) : null}
     </dialog>
@@ -413,14 +572,34 @@ function HexagramFigure({ lines }: { lines: CoinThrow["sum"][] }) {
   )
 }
 
-function HistoryDetail({ item }: { item: DivinationHistoryItem }) {
+function HistoryDetail({
+  item,
+  deleting,
+  error,
+  onDelete,
+}: {
+  item: DivinationHistoryItem
+  deleting: boolean
+  error: string
+  onDelete: () => void
+}) {
   const reading = readCast(throwsFromSums(item.lines))
   const title = item.fullName || item.name || "未名卦"
   const when = formatDateTime(item.createdAt)
 
   return (
     <div className="flex flex-col gap-2 leading-7">
-      <h2 className="text-base font-medium">{title}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-medium">{title}</h2>
+        <Button type="button" variant="destructive" size="sm" disabled={deleting} onClick={onDelete}>
+          删除
+        </Button>
+      </div>
+      {error ? (
+        <p className="text-sm" role="alert">
+          {error}
+        </p>
+      ) : null}
       {when ? (
         <p className="text-muted-foreground">
           <time dateTime={item.createdAt}>{when}</time>

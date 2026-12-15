@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import Link from "next/link"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -44,9 +46,9 @@ function prefersReducedMotion() {
 
 function CoinPlaceholder({ rotation, delay }: { rotation: number; delay: number }) {
   return (
-    <div className="perspective-[800px]">
+    <div className="perspective-midrange">
       <div
-        className="relative size-24 transform-3d motion-safe:transition-transform motion-safe:duration-[800ms] motion-safe:ease-out motion-reduce:transition-none"
+        className="relative size-24 transform-3d motion-safe:transition-transform motion-safe:duration-800 motion-safe:ease-out motion-reduce:transition-none"
         style={{ transform: `rotateY(${rotation}deg)`, transitionDelay: `${delay}ms` }}
       >
         <CoinSide label="字" />
@@ -243,7 +245,6 @@ export function CoinCast() {
   const [activeSection, setActiveSection] = useState<ExplanationSection | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
-  const [saved, setSaved] = useState(false)
   const [historyVersion, setHistoryVersion] = useState(0)
   const rotationsRef = useRef([0, 0, 0])
   const busyRef = useRef(false)
@@ -368,7 +369,6 @@ export function CoinCast() {
     setActiveSection(null)
     setSaving(false)
     setSaveError("")
-    setSaved(false)
     saveKeyRef.current = null
     revealQueueRef.current = []
     if (revealTimerRef.current !== null) {
@@ -457,7 +457,6 @@ export function CoinCast() {
     setActiveSection(null)
     setExplainError("")
     setExplainErrorOnField(false)
-    setSaved(false)
     setExplanation({ primaryMeaning: "", change: "", suggestions: "" })
     const result = await requestExplanation(reading, question.trim(), (section, text) => {
       if (!mountedRef.current || explainRequestRef.current !== requestID) {
@@ -498,7 +497,6 @@ export function CoinCast() {
     saveKeyRef.current = idempotencyKey
     setSaving(true)
     setSaveError("")
-    setSaved(false)
     const result = await requestSave(reading, lines, question.trim(), explanation, idempotencyKey)
     if (!mountedRef.current) {
       return
@@ -510,7 +508,7 @@ export function CoinCast() {
       return
     }
 
-    setSaved(true)
+    toast.success("已保存")
     setHistoryVersion((current) => current + 1)
   }
 
@@ -521,6 +519,12 @@ export function CoinCast() {
         <div className="text-center">
           <p className="text-sm font-medium text-muted-foreground">Divination</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">投掷铜钱</h1>
+          <Link
+            href="/divination/guide"
+            className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            怎么成卦
+          </Link>
         </div>
 
         <div className="flex items-end justify-center gap-4 sm:gap-8" aria-busy={spinning || autoRunning}>
@@ -558,9 +562,15 @@ export function CoinCast() {
           ) : null}
         </div>
 
-        <p className="min-h-6 text-center text-sm text-muted-foreground" role="status" aria-live="polite">
-          {spinning ? "铜钱翻转中" : complete ? "六爻已成" : lines.length === 0 ? "选择自己掷，或一键起卦。" : ""}
+        <p className="max-w-md text-center text-sm text-muted-foreground">
+          本功能仅供娱乐，不构成专业意见，亦不作预言，不作为重大事项的决策依据。一切以自身情况为准。
         </p>
+
+        {complete && (
+          <p className="min-h-6 text-center text-sm text-muted-foreground" role="status" aria-live="polite">
+            六爻已成，可点击分析。
+          </p>
+        )}
 
         <div className="flex w-full items-start justify-center gap-4 sm:gap-8">
           <LineStack title="本卦" lines={lines} className="w-full max-w-72 flex-1" />
@@ -598,7 +608,6 @@ export function CoinCast() {
                         setQuestion(event.target.value)
                         setExplainError("")
                         setExplainErrorOnField(false)
-                        setSaved(false)
                       }}
                     />
                   </div>
@@ -622,7 +631,6 @@ export function CoinCast() {
                     </p>
                   ) : null}
                   {saveError ? <p role="alert">{saveError}</p> : null}
-                  {saved ? <p role="status">已保存</p> : null}
                 </form>
                 {explanation ? (
                   <ExplanationReading explanation={explanation} settled={!explaining} activeSection={activeSection} />
