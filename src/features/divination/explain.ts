@@ -11,6 +11,28 @@ export type ExplanationSection = "primary_meaning" | "change" | "suggestions"
 export type ExplanationResult = { ok: true; explanation: Explanation } | { ok: false; message: string; field: boolean }
 
 const emptyExplanation = { primaryMeaning: "", change: "", suggestions: "" }
+const devicePattern = /^[A-Za-z0-9_-]{16,128}$/
+
+let fingerprintPromise: Promise<string> | null = null
+
+function readDeviceFingerprint() {
+  fingerprintPromise ??= loadDeviceFingerprint().catch((error: unknown) => {
+    fingerprintPromise = null
+    throw error
+  })
+  return fingerprintPromise
+}
+
+async function loadDeviceFingerprint() {
+  const { default: FingerprintJS } = await import("@fingerprintjs/fingerprintjs")
+  const agent = await FingerprintJS.load()
+  const { visitorId } = await agent.get()
+  const fingerprint = visitorId.trim()
+  if (!devicePattern.test(fingerprint)) {
+    throw new Error("device fingerprint is invalid")
+  }
+  return fingerprint
+}
 
 export function appendExplanation(current: Explanation | null, section: ExplanationSection, text: string): Explanation {
   const base = current ?? emptyExplanation
@@ -26,12 +48,25 @@ export function appendExplanation(current: Explanation | null, section: Explanat
 export async function requestExplanation(
   reading: CastReading,
   question: string,
+  turnstileToken: string,
   onDelta: (section: ExplanationSection, text: string) => void,
 ): Promise<ExplanationResult> {
+  let fingerprint = ""
+  try {
+    fingerprint = await readDeviceFingerprint()
+  } catch {
+    return { ok: false, message: "请先完成设备识别后再分析", field: false }
+  }
+
   try {
     const response = await fetch("/api/divinations/interpret", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        "CF-Turnstile-Response": turnstileToken,
+        "X-Device-Fingerprint": fingerprint,
+      },
       body: JSON.stringify({
         rule: readingRule,
         question,
@@ -49,7 +84,11 @@ export async function requestExplanation(
     const contentType = response.headers.get("Content-Type") ?? ""
     if (!response.ok) {
       const payload = (await response.json().catch(() => null)) as { error?: unknown } | null
-      return { ok: false, message: explanationError(response.status, payload?.error), field: response.status === 400 }
+      return {
+        ok: false,
+        message: explanationError(response.status, payload?.error),
+        field: explanationErrorOnField(response.status, payload?.error),
+      }
     }
 
     if (!contentType.includes("text/event-stream")) {
@@ -182,8 +221,29 @@ function isSection(value: unknown): value is ExplanationSection {
 }
 
 function explanationError(status: number, error: unknown) {
-  if (status === 401 && error === "valid Bearer token required") {
-    return "请先登录后再使用 AI 分析"
+  if (error === "too many explanation requests") {
+    return "五分钟内请求次数过多，请稍后再试"
+  }
+  if (error === "free explanation was already used today" || status === 429) {
+    return "今天的免费说明已经用过了"
+  }
+  if (error === "human verification is not configured") {
+    return "人机校验暂时不可用"
+  }
+  if (error === "human verification is required") {
+    return "请先完成人机校验"
+  }
+  if (error === "human verification failed" || status === 403) {
+    return "人机校验没有通过，请再试一次"
+  }
+  if (error === "device fingerprint is invalid") {
+    return "请先完成设备识别后再分析"
+  }
+  if (error === "client address is invalid") {
+    return "无法确认网络来源，请稍后再试"
+  }
+  if (error === "explanation quota is not configured" || error === "explanation quota is unavailable") {
+    return "免费说明暂时不可用"
   }
   if (status === 401) {
     return "说明服务没有接受当前登录状态"
@@ -192,4 +252,13 @@ function explanationError(status: number, error: unknown) {
     return "卦象资料无法提交，请重新起卦"
   }
   return "说明暂时无法生成"
+}
+
+function explanationErrorOnField(status: number, error: unknown) {
+  return (
+    status === 400 &&
+    error !== "human verification is required" &&
+    error !== "device fingerprint is invalid" &&
+    error !== "client address is invalid"
+  )
 }

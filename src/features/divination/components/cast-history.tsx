@@ -139,7 +139,7 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="fixed top-1/2 left-0 z-40 -translate-y-1/2 rounded-r-xl border border-l-0 border-border bg-card p-2 text-sm text-muted-foreground shadow-(--shadow-panel) outline-none [writing-mode:vertical-rl] hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="fixed top-1/2 left-0 z-40 -translate-y-1/2 rounded-r-xl border border-l-0 border-border bg-card px-2 py-1.5 text-sm text-muted-foreground shadow-(--shadow-panel) outline-none [writing-mode:vertical-rl] hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         onClick={() => setOpen(true)}
       >
         历史记录
@@ -507,7 +507,7 @@ function HistoryDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       closedby="any"
-      className="fixed top-15 right-0 bottom-0 left-0 z-50 h-[calc(100dvh-3.75rem)] w-full max-w-full overflow-hidden overscroll-contain rounded-t-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50 open:flex open:flex-col motion-safe:open:animate-in motion-safe:open:duration-300 motion-safe:open:slide-in-from-bottom sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:w-[min(48rem,calc(100%-3rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:motion-safe:open:animate-none [&:modal]:overscroll-contain"
+      className="fixed top-15 right-0 bottom-0 left-0 z-50 h-[calc(100dvh-3.75rem)] w-full max-w-full overflow-hidden overscroll-contain rounded-t-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50 open:flex open:flex-col max-sm:motion-safe:open:[translate:0_0] max-sm:motion-safe:open:transition-[translate] max-sm:motion-safe:open:duration-300 max-sm:motion-safe:open:ease-out sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:w-[min(48rem,calc(100%-3rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl max-sm:motion-safe:open:starting:[translate:0_100%] [&:modal]:overscroll-contain"
       onClose={onClose}
     >
       {open ? (

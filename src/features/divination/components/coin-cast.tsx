@@ -26,6 +26,12 @@ import {
 import { CastHistory } from "@/features/divination/components/cast-history"
 import { readCast, type CastReading } from "@/features/divination/reading"
 import { requestSave } from "@/features/divination/save"
+import {
+  isTurnstileChallengeError,
+  TurnstileScript,
+  useTurnstileChallenge,
+  type TurnstileChallengeError,
+} from "@/features/auth/turnstile-challenge"
 import { cn } from "@/lib/utils"
 
 const spinMs = 800
@@ -39,6 +45,22 @@ const explanationSections = [
   ["change", "变化"],
   ["suggestions", "行动建议"],
 ] as const
+
+function challengeMessage(error: TurnstileChallengeError) {
+  if (error === "loading") {
+    return "人机校验还在加载，请再试一次"
+  }
+  if (error === "domain") {
+    return "当前域名不能完成人机校验"
+  }
+  if (error === "expired") {
+    return "人机校验已过期，请再试一次"
+  }
+  if (error === "timeout") {
+    return "人机校验超时，请再试一次"
+  }
+  return "人机校验没有通过，请再试一次"
+}
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -230,7 +252,8 @@ function ExplanationReading({
   )
 }
 
-export function CoinCast() {
+export function CoinCast({ siteKey }: { siteKey: string }) {
+  const { containerRef, execute } = useTurnstileChallenge(siteKey)
   const [rotations, setRotations] = useState([0, 0, 0])
   const [lines, setLines] = useState<CoinThrow[]>([])
   const [mode, setMode] = useState<"manual" | "auto" | null>(null)
@@ -242,6 +265,7 @@ export function CoinCast() {
   const [explainError, setExplainError] = useState("")
   const [explainErrorOnField, setExplainErrorOnField] = useState(false)
   const [explaining, setExplaining] = useState(false)
+  const [explained, setExplained] = useState(false)
   const [activeSection, setActiveSection] = useState<ExplanationSection | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
@@ -251,6 +275,7 @@ export function CoinCast() {
   const mountedRef = useRef(true)
   const timerRef = useRef<number | null>(null)
   const explainRequestRef = useRef(0)
+  const explainingRef = useRef(false)
   const revealQueueRef = useRef<Array<{ section: ExplanationSection; text: string }>>([])
   const revealTimerRef = useRef<number | null>(null)
   const saveKeyRef = useRef<string | null>(null)
@@ -358,6 +383,7 @@ export function CoinCast() {
     }
 
     explainRequestRef.current += 1
+    explainingRef.current = false
     setLines([])
     setMode(null)
     setShowAnalysis(false)
@@ -366,6 +392,7 @@ export function CoinCast() {
     setExplainError("")
     setExplainErrorOnField(false)
     setExplaining(false)
+    setExplained(false)
     setActiveSection(null)
     setSaving(false)
     setSaveError("")
@@ -446,19 +473,38 @@ export function CoinCast() {
 
   async function onExplain(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!reading || explaining) {
+    if (!reading || explainingRef.current || explained) {
+      return
+    }
+
+    explainingRef.current = true
+    setExplainError("")
+    setExplainErrorOnField(false)
+    setExplaining(true)
+    let turnstileToken = ""
+    try {
+      turnstileToken = await execute()
+    } catch (requestError) {
+      explainingRef.current = false
+      if (!mountedRef.current) {
+        return
+      }
+      setExplaining(false)
+      setExplainError(
+        isTurnstileChallengeError(requestError) ? challengeMessage(requestError) : "人机校验没有通过，请再试一次",
+      )
+      return
+    }
+    if (!mountedRef.current) {
       return
     }
 
     const requestID = explainRequestRef.current + 1
     explainRequestRef.current = requestID
     stopReveal()
-    setExplaining(true)
     setActiveSection(null)
-    setExplainError("")
-    setExplainErrorOnField(false)
     setExplanation({ primaryMeaning: "", change: "", suggestions: "" })
-    const result = await requestExplanation(reading, question.trim(), (section, text) => {
+    const result = await requestExplanation(reading, question.trim(), turnstileToken, (section, text) => {
       if (!mountedRef.current || explainRequestRef.current !== requestID) {
         return
       }
@@ -473,6 +519,7 @@ export function CoinCast() {
       return
     }
 
+    explainingRef.current = false
     setExplaining(false)
     setActiveSection(null)
     if (!result.ok) {
@@ -486,6 +533,7 @@ export function CoinCast() {
     }
 
     setExplanation(result.explanation)
+    setExplained(true)
   }
 
   async function onSave() {
@@ -517,8 +565,7 @@ export function CoinCast() {
       <CastHistory reloadKey={historyVersion} />
       <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 py-12 sm:px-6">
         <div className="text-center">
-          <p className="text-sm font-medium text-muted-foreground">Divination</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">投掷铜钱</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">投掷铜钱起卦</h1>
           <Link
             href="/divination/guide"
             className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -594,6 +641,7 @@ export function CoinCast() {
                   aria-labelledby={explainFormId}
                   onSubmit={(event) => void onExplain(event)}
                 >
+                  <TurnstileScript />
                   <div className="flex flex-col gap-1">
                     <label htmlFor={questionId}>问题</label>
                     <Textarea
@@ -602,6 +650,7 @@ export function CoinCast() {
                       name="question"
                       maxLength={1000}
                       value={question}
+                      disabled={explaining || explained}
                       aria-describedby={explainError ? `${questionHintId} ${explainErrorId}` : questionHintId}
                       aria-invalid={explainErrorOnField || undefined}
                       onChange={(event) => {
@@ -612,7 +661,12 @@ export function CoinCast() {
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button type="submit" disabled={explaining || saving} aria-busy={explaining}>
+                    <div ref={containerRef} />
+                    <Button
+                      type="submit"
+                      disabled={explaining || saving || explained || !siteKey}
+                      aria-busy={explaining}
+                    >
                       AI 分析
                     </Button>
                     <Button

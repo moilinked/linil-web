@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { resolveBackendUrl } from "@/app/api/backend"
-import { requireAccessToken } from "@/features/auth/session"
+import { readOptionalAccessToken } from "@/features/auth/session"
 
 export async function POST(request: Request) {
   const body = await request.text()
@@ -10,19 +10,30 @@ export async function POST(request: Request) {
     return resolved.error
   }
 
-  const access = await requireAccessToken()
-  if (!access.ok) {
-    return access.response
+  const headers = new Headers()
+  headers.set("Accept", "text/event-stream")
+  headers.set("Content-Type", "application/json")
+  const accessToken = await readOptionalAccessToken()
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`)
+  }
+  const turnstile = request.headers.get("cf-turnstile-response")
+  const fingerprint = request.headers.get("x-device-fingerprint")
+  if (turnstile) {
+    headers.set("CF-Turnstile-Response", turnstile)
+  }
+  if (fingerprint) {
+    headers.set("X-Device-Fingerprint", fingerprint)
+  }
+  const ip = clientIP(request)
+  if (ip) {
+    headers.set("CF-Connecting-IP", ip)
   }
 
   try {
     const response = await fetch(resolved.url, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${access.token}`,
-        Accept: "text/event-stream",
-        "Content-Type": "application/json",
-      },
+      headers,
       body,
       cache: "no-store",
       signal: request.signal,
@@ -53,4 +64,16 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: "Unable to connect to the yigua backend" }, { status: 502 })
   }
+}
+
+function clientIP(request: Request) {
+  const cloudflare = request.headers.get("cf-connecting-ip")?.trim()
+  if (cloudflare) {
+    return cloudflare
+  }
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+  if (forwarded) {
+    return forwarded
+  }
+  return request.headers.get("x-real-ip")?.trim() ?? ""
 }

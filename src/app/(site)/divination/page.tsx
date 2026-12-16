@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { getTurnstileSiteKey } from "@/config/turnstile"
 import { CoinCast } from "@/features/divination/components/coin-cast"
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 }
 
 export default function DivinationPage() {
-  return <CoinCast />
+  return <CoinCast siteKey={getTurnstileSiteKey()} />
 }
