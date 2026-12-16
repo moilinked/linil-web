@@ -399,7 +399,7 @@ function HistoryStrip({
       className="flex cursor-grab touch-pan-x scrollbar-none gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none active:cursor-grabbing sm:cursor-auto sm:touch-auto sm:scrollbar-auto sm:flex-col sm:overflow-x-visible sm:overflow-y-visible sm:overscroll-x-auto sm:select-auto sm:active:cursor-auto [&::-webkit-scrollbar]:hidden sm:[&::-webkit-scrollbar]:block"
     >
       {items.map((item) => (
-        <li key={item.id} className="w-44 max-w-full shrink-0 sm:w-full sm:shrink">
+        <li key={item.id} className="w-47 max-w-full min-w-47 shrink-0 sm:w-full sm:shrink">
           <HistoryButton item={item} selected={item.id === selectedId} onOpen={onOpen} />
         </li>
       ))}
@@ -453,15 +453,15 @@ function HistoryButton({
       )}
       onClick={() => onOpen(item)}
     >
-      <span className="flex w-full items-center justify-between gap-2">
-        <span className="flex min-w-0 flex-col items-start gap-1">
+      <span className="flex w-full items-start justify-between gap-2">
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
           {when ? (
             <time dateTime={item.createdAt} className="text-xs text-muted-foreground">
               {when}
             </time>
           ) : null}
           <span className="font-medium">{title}</span>
-          <span className="line-clamp-2 text-xs text-muted-foreground">{summary || "未写问题"}</span>
+          <span className="w-full min-w-0 truncate text-xs text-muted-foreground">{summary || "未写问题"}</span>
         </span>
         <HexagramFigure lines={item.lines} />
       </span>
@@ -605,7 +605,7 @@ function DeleteConfirm({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:bg-black/50 overscroll-contain backdrop:overscroll-contain [&:modal]:overscroll-contain"
+      className="fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 overscroll-contain rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:overscroll-contain backdrop:bg-black/50 [&:modal]:overscroll-contain"
       onClose={() => {
         const dialog = dialogRef.current
         const confirmed = dialog?.returnValue === "confirm"
