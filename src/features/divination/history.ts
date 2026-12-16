@@ -10,6 +10,7 @@ export interface DivinationHistoryItem {
   lines: Array<CoinThrow["sum"]>
   statement: string
   question: string
+  supplement: string
   analysis: string
 }
 
@@ -44,9 +45,23 @@ export async function deleteHistory(id: string): Promise<DeleteHistoryResult> {
   }
 }
 
-export async function requestHistory(page: number, pageSize: number, signal?: AbortSignal): Promise<HistoryResult> {
+export async function requestHistory(
+  page: number,
+  pageSize: number,
+  question: string,
+  signal?: AbortSignal,
+): Promise<HistoryResult> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  })
+  const trimmed = question.trim()
+  if (trimmed) {
+    params.set("question", trimmed)
+  }
+
   try {
-    const response = await fetch(`/api/divinations?page=${page}&page_size=${pageSize}`, {
+    const response = await fetch(`/api/divinations?${params}`, {
       headers: { Accept: "application/json" },
       signal,
     })
@@ -125,6 +140,7 @@ function readHistoryItem(value: unknown): DivinationHistoryItem | null {
     }
     statement?: unknown
     question?: unknown
+    supplement?: unknown
     analysis?: unknown
   }
   const lines = item.hexagram?.lines
@@ -143,6 +159,7 @@ function readHistoryItem(value: unknown): DivinationHistoryItem | null {
     lines,
     statement: text(item.statement),
     question: text(item.question),
+    supplement: text(item.supplement),
     analysis: text(item.analysis),
   }
 }
@@ -181,6 +198,9 @@ function historyError(status: number, error: unknown) {
   }
   if (status === 401) {
     return "历史服务没有接受当前登录状态"
+  }
+  if (error === "text field is too long") {
+    return "搜索的问题太长"
   }
   if (status === 400) {
     return "页码不正确"

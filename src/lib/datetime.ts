@@ -81,3 +81,13 @@ export function isPublishedWithinDays(value?: string | number | Date | null, day
     return false
   }
 }
+
+export function endOfSiteDay(epoch = Date.now()) {
+  const api = temporalApi()
+  const zoned = api.Instant.fromEpochMilliseconds(epoch).toZonedDateTimeISO(siteTimeZone)
+  const end = zoned
+    .toPlainDate()
+    .toPlainDateTime(api.PlainTime.from({ hour: 23, minute: 59, second: 59 }))
+    .toZonedDateTime(siteTimeZone)
+  return end.add({ seconds: 1 }).epochMilliseconds - 1
+}

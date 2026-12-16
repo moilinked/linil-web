@@ -36,7 +36,7 @@ export function MethodGuide() {
         <p className="text-sm font-medium text-muted-foreground">起卦说明</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance">铜钱怎么画成一卦</h1>
         <p className="mt-4 text-base leading-loose text-pretty text-muted-foreground">
-          本页只讲这个网站怎么从三枚铜钱画出卦，以及卦是由哪些部分拼成的。本功能仅供娱乐，不构成专业意见，亦不作预言，不作为重大事项的决策依据。一切以自身情况为准。
+          本功能仅供娱乐，不做专业意见，也不是预言，不得作为重大事项的决策依据。一切以自身情况为准。
         </p>
         <p className="mt-4 text-sm leading-7">
           <Link
@@ -290,7 +290,7 @@ function HexagramSquare({
         tabIndex={0}
         role="region"
         aria-labelledby="square-heading"
-        className="mt-6 w-full overflow-x-auto overscroll-contain rounded-md border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="mt-6 w-full overflow-x-auto overflow-y-clip overscroll-x-contain rounded-md border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         <table className="w-full min-w-96 border-separate border-spacing-0 text-sm">
           <caption className="sr-only">上卦为行，下卦为列。格内是六爻卦象和卦名，初爻在下。</caption>

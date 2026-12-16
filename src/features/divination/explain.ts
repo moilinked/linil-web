@@ -34,6 +34,35 @@ async function loadDeviceFingerprint() {
   return fingerprint
 }
 
+function followUpFields(supplement: string, previous: Explanation | null) {
+  const detail = supplement.trim()
+  if (!detail) {
+    return {}
+  }
+
+  const prior = previousSections(previous)
+  return prior ? { supplement: detail, previous: prior } : { supplement: detail }
+}
+
+function previousSections(previous: Explanation | null) {
+  if (!previous) {
+    return null
+  }
+
+  const primaryMeaning = previous.primaryMeaning.trim()
+  const change = previous.change.trim()
+  const suggestions = previous.suggestions.trim()
+  if (!primaryMeaning && !change && !suggestions) {
+    return null
+  }
+
+  return {
+    primary_meaning: primaryMeaning,
+    change,
+    suggestions,
+  }
+}
+
 export function appendExplanation(current: Explanation | null, section: ExplanationSection, text: string): Explanation {
   const base = current ?? emptyExplanation
   if (section === "primary_meaning") {
@@ -50,6 +79,9 @@ export async function requestExplanation(
   question: string,
   turnstileToken: string,
   onDelta: (section: ExplanationSection, text: string) => void,
+  castId: string,
+  supplement = "",
+  previous: Explanation | null = null,
 ): Promise<ExplanationResult> {
   let fingerprint = ""
   try {
@@ -64,12 +96,14 @@ export async function requestExplanation(
       headers: {
         "Content-Type": "application/json",
         Accept: "text/event-stream",
-        "CF-Turnstile-Response": turnstileToken,
+        ...(turnstileToken ? { "CF-Turnstile-Response": turnstileToken } : {}),
         "X-Device-Fingerprint": fingerprint,
       },
       body: JSON.stringify({
         rule: readingRule,
+        cast_id: castId,
         question,
+        ...followUpFields(supplement, previous),
         primary: {
           full_name: reading.primary.fullName,
           statement: reading.primary.statement,
@@ -167,7 +201,9 @@ async function readExplanationStream(response: Response, onDelta: (section: Expl
 
 function readInterpretation(value: string) {
   try {
-    const payload = JSON.parse(value) as { interpretation?: { primary_meaning?: unknown; change?: unknown; suggestions?: unknown } }
+    const payload = JSON.parse(value) as {
+      interpretation?: { primary_meaning?: unknown; change?: unknown; suggestions?: unknown }
+    }
     return payload.interpretation
   } catch {
     return undefined
@@ -194,7 +230,9 @@ function consumeEvents(buffer: string, onEvent: (event: string, data: string) =>
   return rest
 }
 
-function explanationFromPayload(value: { primary_meaning?: unknown; change?: unknown; suggestions?: unknown } | undefined) {
+function explanationFromPayload(
+  value: { primary_meaning?: unknown; change?: unknown; suggestions?: unknown } | undefined,
+) {
   if (!value || !isText(value.primary_meaning) || !isText(value.change) || !isText(value.suggestions)) {
     return null
   }
@@ -224,8 +262,20 @@ function explanationError(status: number, error: unknown) {
   if (error === "too many explanation requests") {
     return "五分钟内请求次数过多，请稍后再试"
   }
-  if (error === "free explanation was already used today" || status === 429) {
-    return "今天的免费说明已经用过了"
+  if (error === "this cast was already explained") {
+    return "这一卦已经分析过了，可以补充说明后再分析一次"
+  }
+  if (error === "this cast was already followed up") {
+    return "这一卦只能补充追问一次"
+  }
+  if (error === "follow-up requires the cast analysis") {
+    return "请先完成这一卦的分析"
+  }
+  if (error === "free explanation was already used today") {
+    return "今天的免费起卦分析已经用过了"
+  }
+  if (status === 429) {
+    return "今天的免费起卦分析已经用过了"
   }
   if (error === "human verification is not configured") {
     return "人机校验暂时不可用"

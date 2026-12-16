@@ -8,7 +8,9 @@ export async function requestSave(
   reading: CastReading,
   lines: CoinThrow[],
   question: string,
+  supplement: string,
   explanation: Explanation | null,
+  followUp: Explanation | null,
   idempotencyKey: string,
 ): Promise<SaveResult> {
   try {
@@ -31,7 +33,8 @@ export async function requestSave(
         },
         statement: reading.primary.statement,
         question,
-        analysis: analysisText(explanation),
+        supplement,
+        analysis: analysisText(explanation, followUp),
       }),
     })
     const payload = (await response.json().catch(() => null)) as { error?: unknown } | null
@@ -44,7 +47,19 @@ export async function requestSave(
   }
 }
 
-function analysisText(explanation: Explanation | null) {
+function analysisText(explanation: Explanation | null, followUp: Explanation | null) {
+  const main = sectionBlock(explanation)
+  const extra = sectionBlock(followUp)
+  if (main && extra) {
+    return `主问题的说明\n${main}\n\n追问的说明\n${extra}`
+  }
+  if (extra) {
+    return `追问的说明\n${extra}`
+  }
+  return main
+}
+
+function sectionBlock(explanation: Explanation | null) {
   if (!explanation) {
     return ""
   }

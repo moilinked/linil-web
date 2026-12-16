@@ -5,6 +5,11 @@ import { requireAccessToken } from "@/features/auth/session"
 import { isValidIdempotencyKey } from "@/features/chat/types"
 
 export async function GET(request: Request) {
+  const question = new URL(request.url).searchParams.get("question")?.trim() ?? ""
+  if ([...question].length > 1000) {
+    return NextResponse.json({ error: "text field is too long" }, { status: 400 })
+  }
+
   const query = historyQuery(request)
   if (!query) {
     return NextResponse.json({ error: "page or page_size is invalid" }, { status: 400 })
@@ -32,6 +37,11 @@ function historyQuery(request: Request) {
     params.set(key, value)
   }
 
+  const question = source.searchParams.get("question")?.trim() ?? ""
+  if (question) {
+    params.set("question", question)
+  }
+
   const query = params.toString()
   return query ? `/api/divinations?${query}` : "/api/divinations"
 }
@@ -48,6 +58,7 @@ interface SubmittedDivination {
   }
   statement?: unknown
   question?: unknown
+  supplement?: unknown
   analysis?: unknown
 }
 
@@ -100,6 +111,7 @@ export async function POST(request: Request) {
         },
         statement: submitted.statement ?? "",
         question: submitted.question ?? "",
+        supplement: submitted.supplement ?? "",
         analysis: submitted.analysis ?? "",
       }),
       cache: "no-store",
@@ -134,10 +146,10 @@ function readTokenAccount(token: string) {
     }
     const id = typeof payload.sub === "string" ? payload.sub.trim() : ""
     const username = typeof payload.username === "string" ? payload.username.trim() : ""
-    if (!id) {
+    if (!id || !username) {
       return null
     }
-    return { id, username: username || id }
+    return { id, username }
   } catch {
     return null
   }

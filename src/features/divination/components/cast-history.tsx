@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { useAuth } from "@/features/auth/auth-context"
 import { isChangingLine, isYangLine, lineName, lineTitles, type CoinThrow } from "@/features/divination/cast"
 import {
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils"
 export function CastHistory({ reloadKey }: { reloadKey: number }) {
   const { isAuthenticated } = useAuth()
   const headingId = useId()
+  const searchId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const focusHeading = useRef(false)
   const [page, setPage] = useState(1)
@@ -30,7 +32,10 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(isAuthenticated)
   const [error, setError] = useState("")
-  const requestKey = `${page}:${reloadKey}:${attempt}`
+  const [draft, setDraft] = useState("")
+  const [query, setQuery] = useState("")
+  const [pendingDelete, setPendingDelete] = useState<DivinationHistoryItem | null>(null)
+  const requestKey = `${page}:${reloadKey}:${attempt}:${query}`
   const [seenRequest, setSeenRequest] = useState("")
 
   if (reloadKey !== seenReload) {
@@ -52,7 +57,7 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
     const controller = new AbortController()
     let active = true
 
-    void requestHistory(page, historyPageSize, controller.signal).then((result) => {
+    void requestHistory(page, historyPageSize, query, controller.signal).then((result) => {
       if (!active || (!result.ok && result.aborted)) {
         return
       }
@@ -74,11 +79,17 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
       active = false
       controller.abort()
     }
-  }, [isAuthenticated, page, reloadKey, attempt])
+  }, [isAuthenticated, page, query, reloadKey, attempt])
 
   function changePage(next: number) {
     focusHeading.current = true
     setPage(next)
+  }
+
+  function searchHistory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setQuery(draft.trim())
+    setPage(1)
   }
 
   const [open, setOpen] = useState(false)
@@ -146,40 +157,74 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
       </button>
       <HistoryDialog open={open} titleId={headingId} headingRef={headingRef} onClose={closeHistory}>
         {isAuthenticated ? (
-          <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[minmax(8rem,14rem)_minmax(0,1fr)] sm:items-start">
-            <div className="flex min-w-0 flex-col gap-3">
-              <HistoryBody
-                items={items}
-                loading={loading}
-                error={error}
-                total={total}
-                page={page}
-                pageCount={pageCount}
-                showPager={showPager}
-                selectedId={shown?.id ?? ""}
-                onPage={changePage}
-                onRetry={() => setAttempt((current) => current + 1)}
-                onOpen={(item) => {
-                  setDeleteError("")
-                  setSelected(item)
-                }}
+          <div className="flex flex-col gap-4">
+            <form className="flex items-center gap-2" role="search" onSubmit={searchHistory}>
+              <label htmlFor={searchId} className="sr-only">
+                按问题搜索
+              </label>
+              <Input
+                id={searchId}
+                type="search"
+                name="question"
+                maxLength={1000}
+                value={draft}
+                placeholder="搜索问题"
+                className="max-w-xs"
+                onChange={(event) => setDraft(event.target.value)}
               />
-            </div>
-            <div className="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-              {shown ? (
-                <HistoryDetail
-                  item={shown}
-                  deleting={deletingId === shown.id}
-                  error={deleteError}
-                  onDelete={() => void removeHistory(shown)}
+              <Button type="submit" variant="outline">
+                搜索
+              </Button>
+            </form>
+            <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[minmax(8rem,14rem)_minmax(0,1fr)] sm:items-start">
+              <div className="flex min-w-0 flex-col gap-3">
+                <HistoryBody
+                  items={items}
+                  loading={loading}
+                  error={error}
+                  query={query}
+                  total={total}
+                  page={page}
+                  pageCount={pageCount}
+                  showPager={showPager}
+                  selectedId={shown?.id ?? ""}
+                  onPage={changePage}
+                  onRetry={() => setAttempt((current) => current + 1)}
+                  onOpen={(item) => {
+                    setDeleteError("")
+                    setSelected(item)
+                  }}
                 />
-              ) : null}
+              </div>
+              <div className="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                {shown ? (
+                  <HistoryDetail
+                    item={shown}
+                    deleting={deletingId === shown.id}
+                    error={deleteError}
+                    onDelete={() => {
+                      if (!deletingId) {
+                        setPendingDelete(shown)
+                      }
+                    }}
+                  />
+                ) : null}
+              </div>
             </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">登录后可以查看已保存的起卦。</p>
         )}
       </HistoryDialog>
+      <DeleteConfirm
+        item={pendingDelete}
+        onResult={(item) => {
+          setPendingDelete(null)
+          if (item) {
+            void removeHistory(item)
+          }
+        }}
+      />
     </>
   )
 }
@@ -188,6 +233,7 @@ function HistoryBody({
   items,
   loading,
   error,
+  query,
   total,
   page,
   pageCount,
@@ -200,6 +246,7 @@ function HistoryBody({
   items: DivinationHistoryItem[]
   loading: boolean
   error: string
+  query: string
   total: number
   page: number
   pageCount: number
@@ -230,7 +277,9 @@ function HistoryBody({
         </div>
       ) : null}
       {!error && !loading && items.length === 0 && total === 0 ? (
-        <p className="text-sm text-muted-foreground">还没有保存过的卦。</p>
+        <p className="text-sm text-muted-foreground">
+          {query ? "没有找到和这个问题相关的记录。" : "还没有保存过的卦。"}
+        </p>
       ) : null}
       {!error && !loading && items.length === 0 && total > 0 ? (
         <p className="text-sm text-muted-foreground">这一页没有记录。</p>
@@ -368,6 +417,7 @@ function HistoryButton({
   onOpen: (item: DivinationHistoryItem) => void
 }) {
   const title = item.fullName || item.name || "未名卦"
+  const summary = item.question.replace(/\s+/g, " ").trim()
   const when = formatDateTime(item.createdAt)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -411,6 +461,7 @@ function HistoryButton({
             </time>
           ) : null}
           <span className="font-medium">{title}</span>
+          <span className="line-clamp-2 text-xs text-muted-foreground">{summary || "未写问题"}</span>
         </span>
         <HexagramFigure lines={item.lines} />
       </span>
@@ -531,6 +582,59 @@ function HistoryDialog({
   )
 }
 
+function DeleteConfirm({
+  item,
+  onResult,
+}: {
+  item: DivinationHistoryItem | null
+  onResult: (item: DivinationHistoryItem | null) => void
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog || !item || dialog.open) {
+      return
+    }
+    dialog.returnValue = ""
+    dialog.showModal()
+  }, [item])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 backdrop:bg-black/50 overscroll-contain backdrop:overscroll-contain [&:modal]:overscroll-contain"
+      onClose={() => {
+        const dialog = dialogRef.current
+        const confirmed = dialog?.returnValue === "confirm"
+        if (dialog) {
+          dialog.returnValue = ""
+        }
+        onResult(confirmed ? item : null)
+      }}
+    >
+      {item ? (
+        <>
+          <h1 id={titleId} className="text-base font-medium">
+            删除这条记录？
+          </h1>
+          <p className="mt-2 text-muted-foreground">删除后不能恢复。</p>
+          <form method="dialog" className="mt-4 flex justify-end gap-2">
+            <button type="submit" className={buttonVariants({ variant: "outline" })} autoFocus>
+              取消
+            </button>
+            <button type="submit" className={buttonVariants({ variant: "destructive" })} value="confirm">
+              删除
+            </button>
+          </form>
+        </>
+      ) : null}
+    </dialog>
+  )
+}
+
 function YaoMark({ sum }: { sum: CoinThrow["sum"] }) {
   if (isYangLine(sum)) {
     return <span aria-hidden="true" className="h-1.5 w-16 rounded-full bg-foreground" />
@@ -610,7 +714,7 @@ function HistoryDetail({
           <span className="text-muted-foreground">卦辞</span> {item.statement}
         </p>
       ) : null}
-      <ol className="flex flex-col gap-1">
+      <ol className="flex flex-col-reverse gap-1">
         {item.lines.map((sum, index) => (
           <li key={lineTitles[index]} className="flex items-center justify-between gap-3">
             <span>
@@ -641,7 +745,12 @@ function HistoryDetail({
       ) : null}
       {item.question ? (
         <p>
-          <span className="text-muted-foreground">问题</span> {item.question}
+          <span className="text-muted-foreground">主问题</span> {item.question}
+        </p>
+      ) : null}
+      {item.supplement ? (
+        <p>
+          <span className="text-muted-foreground">追问</span> {item.supplement}
         </p>
       ) : null}
       {item.analysis ? (
