@@ -171,7 +171,15 @@ export function CoinCast({ siteKey }: { siteKey: string }) {
 
     setSaving(true)
     setSaveError("")
-    const result = await requestSave(reading, lines, question.trim(), supplement.trim(), explanation, followUp, castId())
+    const result = await requestSave(
+      reading,
+      lines,
+      question.trim(),
+      supplement.trim(),
+      explanation,
+      followUp,
+      castId(),
+    )
     if (!mountedRef.current) {
       return
     }
@@ -227,7 +235,7 @@ export function CoinCast({ siteKey }: { siteKey: string }) {
       <CastHistory reloadKey={historyVersion} />
       <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 py-12 sm:px-6">
         <div className="text-center">
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">投掷铜钱起卦</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">赛博占卜</h1>
           <Link
             href="/divination/guide"
             className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"

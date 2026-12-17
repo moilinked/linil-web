@@ -27,7 +27,7 @@ export function QuestionField({
   const invalid = error.onField && !locked
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-1">
+    <div className="relative flex w-full max-w-3xl flex-col gap-1">
       <label htmlFor={questionId}>主问题</label>
       <Textarea
         ref={inputRef}
@@ -40,8 +40,8 @@ export function QuestionField({
         aria-invalid={invalid || undefined}
         onChange={(event) => onChange(event.target.value.slice(0, questionLimit))}
       />
-      <p id={hintId} className="text-xs text-muted-foreground">
-        同一件事、情况没变，不必反复求。不超过 50 个字。
+      <p id={hintId} className="absolute right-1 bottom-1 text-xs text-muted-foreground select-none">
+        {`${value.length} / 50`}
       </p>
     </div>
   )
