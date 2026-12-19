@@ -9,3 +9,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 After making changes, run `pnpm lint` and fix all errors.
+
+## Shared project rules
+
+At the start of every task, read and follow all `.mdc` files in
+[`.cursor/rules/`](.cursor/rules/) with `alwaysApply: true`. These files are
+the source of truth for all agents working in this repository.
+
+- [Commit messages](.cursor/rules/commit-message.mdc) — Commit only on explicit
+  request. Use a single English Gitmoji line. For message suggestions, return
+  only one plain text code block per message. Follow the file's authorship and
+  trailer rules.
+- [Tailwind classes](.cursor/rules/tailwind-classes.mdc) — Use canonical Tailwind
+  CSS v4 utilities and existing design tokens for new classes. Preserve existing
+  classes unless the user explicitly requests a rewrite.
