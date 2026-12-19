@@ -1,7 +1,7 @@
 import { notifyIfUnauthorized } from "@/features/auth/session-expiry"
 import { normalizePublicNotePage, type PublicNotePage } from "@/features/notes/types"
 
-const pageSize = 20
+import { notesPath } from "./notes-path"
 
 async function readError(response: Response, fallback: string): Promise<never> {
   notifyIfUnauthorized(response.status)
@@ -16,15 +16,7 @@ interface ListNotesOptions {
 }
 
 export async function listNotes({ after, tag, signal }: ListNotesOptions = {}): Promise<PublicNotePage> {
-  const params = new URLSearchParams({ first: String(pageSize) })
-  if (after) {
-    params.set("after", after)
-  }
-  if (tag) {
-    params.set("tag", tag)
-  }
-
-  const response = await fetch(`/api/articles?${params}`, { cache: "no-store", signal })
+  const response = await fetch(notesPath({ after, tag }), { cache: "no-store", signal })
   if (!response.ok) {
     return readError(response, "Failed to load notes")
   }

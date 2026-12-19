@@ -5,7 +5,7 @@ import { BackToTop } from "@/components/layout/back-to-top"
 import { PageDecor } from "@/components/layout/page-decor"
 import { ThemeBoot } from "@/components/layout/theme-boot"
 import { siteConfig } from "@/config/site"
-import { fileUrl } from "@/features/admin/files/files-api"
+import { fileUrl } from "@/lib/file-url"
 
 import "./globals.css"
 

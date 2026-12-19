@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { deleteAdminArticles, listAdminArticles } from "@/features/admin/articles/articles-api"
-import { tagLabel } from "@/features/admin/articles/tags"
+import { tagLabel } from "@/lib/article-tags"
 import type {
   AdminArticle,
   ArticleAudience,
@@ -296,7 +296,10 @@ function NoteCard({ note, onDelete }: { note: AdminArticle; onDelete: (note: Adm
         {note.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {note.tags.map((tag) => (
-              <span key={tag} className="rounded-full border border-muted-foreground bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+              <span
+                key={tag}
+                className="rounded-full border border-muted-foreground bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+              >
                 {tagLabel(tag)}
               </span>
             ))}

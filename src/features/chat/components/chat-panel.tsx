@@ -1,20 +1,7 @@
 "use client"
 
-import { type KeyboardEvent, type SubmitEvent, useCallback, useEffect, useReducer, useRef, useState } from "react"
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  Eraser,
-  GlobeIcon,
-  ImageIcon,
-  LoaderCircle,
-  MessageSquareDashed,
-  PaperclipIcon,
-  PlusIcon,
-  Square,
-  TelescopeIcon,
-  XIcon,
-} from "lucide-react"
+import { useCallback, useEffect, useReducer, useRef, useState } from "react"
+import { ArrowDownIcon, LoaderCircle, MessageSquareDashed, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -26,20 +13,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
-import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/features/auth/auth-context"
 import { streamChatMessage } from "@/features/chat/chat-api"
 import { CHAT_RELOAD_EVENT } from "@/features/chat/chat-reload"
@@ -56,6 +35,7 @@ import {
 import type { ChatMessage } from "@/features/chat/types"
 import { cn } from "@/lib/utils"
 
+import { ChatComposer } from "./chat-composer"
 function ChatEmptyState({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -93,7 +73,7 @@ export function ChatPanel({
 } = {}) {
   const { isAuthenticated, user } = useAuth()
   const [state, dispatch] = useReducer(chatReducer, isAuthenticated, createInitialChatState)
-  const [input, setInput] = useState("")
+
   const [isClearOpen, setIsClearOpen] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
@@ -199,10 +179,7 @@ export function ChatPanel({
     }
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const content = input.trim()
+  async function sendMessage(content: string) {
     if (!isAuthenticated || isBusy || !content) {
       return
     }
@@ -214,7 +191,6 @@ export function ChatPanel({
     const controller = new AbortController()
     abortRef.current = controller
     dispatch({ type: "send:start", requestId, userMessage, assistantMessage })
-    setInput("")
 
     try {
       await streamChatMessage(
@@ -253,17 +229,6 @@ export function ChatPanel({
       if (abortRef.current === controller) {
         abortRef.current = null
       }
-    }
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (!isAuthenticated || isBusy) {
-      return
-    }
-
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault()
-      event.currentTarget.form?.requestSubmit()
     }
   }
 
@@ -361,87 +326,16 @@ export function ChatPanel({
           </MessageScrollerProvider>
         </div>
 
-        <form onSubmit={handleSubmit} className="shrink-0">
-          <div className="flex w-full flex-col rounded-[20px] bg-muted px-3 py-2.5">
-            <Textarea
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={isAuthenticated ? "Type a message…" : "Please log in to start a conversation"}
-              aria-label="Chat message"
-              rows={1}
-              className="max-h-40 min-h-12 resize-none border-0 bg-transparent px-0 py-1 text-base leading-6 shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:bg-transparent disabled:opacity-70"
-              disabled={isInputLocked}
-            />
-            <div className="mt-2 flex items-center justify-between">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="outline"
-                      aria-label="Chat actions"
-                      className="size-8 rounded-full border-border bg-background"
-                      disabled={isInputLocked}
-                    />
-                  }
-                >
-                  <PlusIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" className="w-44">
-                  <DropdownMenuItem>
-                    <PaperclipIcon />
-                    Add Photos & Files
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <ImageIcon />
-                    Create Image
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <TelescopeIcon />
-                    Deep Research
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <GlobeIcon />
-                    Web Search
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    disabled={!canClearConversation || phase === "hydrating" || isClearing}
-                    onClick={() => setIsClearOpen(true)}
-                  >
-                    {isClearing ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <Eraser />}
-                    Clear conversation
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {isStreaming ? (
-                <Button
-                  type="button"
-                  size="icon"
-                  aria-label="Stop generating"
-                  className="size-8 cursor-pointer rounded-full bg-primary text-primary-foreground hover:bg-primary-hover"
-                  onClick={() => abortRef.current?.abort()}
-                >
-                  <Square aria-hidden="true" className="size-3.5 fill-current" />
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  size="icon"
-                  aria-label="Send message"
-                  className="size-8 cursor-pointer rounded-full bg-primary text-primary-foreground hover:bg-primary-hover"
-                  disabled={isInputLocked || !input.trim()}
-                >
-                  <ArrowUpIcon aria-hidden="true" className="size-4" />
-                </Button>
-              )}
-            </div>
-          </div>
-        </form>
+        <ChatComposer
+          isAuthenticated={isAuthenticated}
+          isInputLocked={isInputLocked}
+          isStreaming={isStreaming}
+          isClearing={isClearing}
+          canClearConversation={canClearConversation}
+          onSend={sendMessage}
+          onStop={() => abortRef.current?.abort()}
+          onClear={() => setIsClearOpen(true)}
+        />
 
         {isAuthenticated && error ? (
           <p className="mt-2 text-xs text-destructive" role="alert">

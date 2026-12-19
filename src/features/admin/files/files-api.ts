@@ -1,5 +1,8 @@
+import { fileUrl } from "@/lib/file-url"
 import { notifyIfUnauthorized } from "@/features/auth/session-expiry"
 import type { FileListPage, FileSummary, UploadedFile } from "@/features/admin/files/types"
+
+export { fileUrl }
 
 const pageSize = 24
 
@@ -14,9 +17,6 @@ async function readError(response: Response, fallback: string): Promise<never> {
 }
 
 // Each key segment is percent-encoded while the separators stay intact, matching the backend.
-export function fileUrl(key: string) {
-  return `/api/files/${key.split("/").map(encodeURIComponent).join("/")}`
-}
 
 interface ListFilesOptions {
   after?: string

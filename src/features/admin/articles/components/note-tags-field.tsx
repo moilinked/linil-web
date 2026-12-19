@@ -6,7 +6,7 @@ import { XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { maxTagCount, maxTagLength, normalizeTag, presetTags, tagLabel } from "@/features/admin/articles/tags"
+import { maxTagCount, maxTagLength, normalizeTag, presetTags, tagLabel } from "@/lib/article-tags"
 
 export function NoteTagsField({
   id,

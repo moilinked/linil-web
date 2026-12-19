@@ -69,7 +69,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
   return readSessionUser(cookieStore.get(AUTH_TOKEN_COOKIE_NAME)?.value, cookieStore.get(AUTH_COOKIE_NAME)?.value)
 }
 
-export async function readOptionalAccessToken() {
+async function optionalToken(clearInvalid: boolean) {
   const cookieStore = await cookies()
   const token = cookieStore.get(AUTH_TOKEN_COOKIE_NAME)?.value
   const sessionValue = cookieStore.get(AUTH_COOKIE_NAME)?.value
@@ -79,11 +79,20 @@ export async function readOptionalAccessToken() {
   }
 
   if (isAuthSessionUnusable(token, sessionValue)) {
-    await clearAuthCookies()
+    if (clearInvalid) await clearAuthCookies()
     return null
   }
 
   return token ?? null
+}
+
+// Rendering a Server Component must never mutate the cookie store.
+export function readPageAccessToken() {
+  return optionalToken(false)
+}
+
+export function readOptionalAccessToken() {
+  return optionalToken(true)
 }
 
 export async function requireAccessToken(): Promise<

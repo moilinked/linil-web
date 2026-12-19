@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { NotesList } from "@/features/notes/components/notes-list"
+import { NotesFeed } from "@/features/notes/components/notes-feed"
 
 export const metadata: Metadata = {
   title: "Reading",
@@ -14,7 +14,7 @@ export default function ReadingPage() {
         <p className="text-sm font-medium text-muted-foreground">Reading</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Learning Notes</h1>
       </div>
-      <NotesList />
+      <NotesFeed grid />
     </div>
   )
 }

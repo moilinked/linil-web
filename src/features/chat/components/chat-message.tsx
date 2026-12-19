@@ -1,12 +1,23 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useEffect, useEffectEvent, useState } from "react"
 import { LoaderCircle } from "lucide-react"
 
 import { MessageScrollerItem } from "@/components/ui/message-scroller"
 import { ChatMarkdown } from "@/features/chat/components/chat-markdown"
 import type { ChatMessage } from "@/features/chat/types"
 import { cn } from "@/lib/utils"
+
+// Bound full Markdown parses during streaming. The final row renders the complete response immediately.
+function StreamingMarkdown({ content }: { content: string }) {
+  const [preview, setPreview] = useState(content)
+  const refresh = useEffectEvent(() => setPreview(content))
+  useEffect(() => {
+    const timer = window.setInterval(() => refresh(), 150)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <ChatMarkdown content={preview} className="text-foreground" />
+}
 
 interface ChatMessageRowProps {
   message: ChatMessage
@@ -33,7 +44,11 @@ export const ChatMessageRow = memo(function ChatMessageRow({ message, isStreamin
           </div>
         ) : (
           <div className="flex max-w-[85%] flex-col gap-2">
-            {message.content ? <ChatMarkdown content={message.content} className="text-foreground" /> : null}
+            {isStreaming ? (
+              <StreamingMarkdown content={message.content} />
+            ) : message.content ? (
+              <ChatMarkdown content={message.content} className="text-foreground" />
+            ) : null}
           </div>
         )}
       </article>

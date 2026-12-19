@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { readTagList } from "@/features/admin/articles/tags"
+import { readTagList } from "@/lib/article-tags"
 
 const articleIdPattern = /^[0-9a-f]{32}$/
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

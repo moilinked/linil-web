@@ -1,4 +1,4 @@
-import { maxTagLength, normalizeTag } from "@/features/admin/articles/tags"
+import { maxTagLength, normalizeTag } from "@/lib/article-tags"
 
 export function readNoteTag(value: string | string[] | undefined) {
   const raw = Array.isArray(value) ? value[0] : value
