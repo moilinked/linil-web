@@ -235,7 +235,7 @@ export function CoinCast({ siteKey }: { siteKey: string }) {
       <CastHistory reloadKey={historyVersion} />
       <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 py-12 sm:px-6">
         <div className="text-center">
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">赛博占卜</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">每日瞎说</h1>
           <Link
             href="/divination/guide"
             className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -262,10 +262,6 @@ export function CoinCast({ siteKey }: { siteKey: string }) {
           onThrowAll={() => void throwing.throwAutomatically()}
           onRestart={restart}
         />
-
-        <p className="max-w-md text-center text-sm text-muted-foreground">
-          本功能仅供娱乐，不做专业意见，也不是预言，不得作为重大事项的决策依据。一切以自身情况为准。
-        </p>
 
         {complete ? (
           <p className="min-h-6 text-center text-sm text-muted-foreground" role="status" aria-live="polite">
@@ -304,6 +300,10 @@ export function CoinCast({ siteKey }: { siteKey: string }) {
             onCopy={() => void copyResult()}
           />
         ) : null}
+
+        <p className="mx-auto w-full max-w-2xl text-center text-xs leading-5 text-balance text-muted-foreground">
+          本功能仅供娱乐，不做专业意见，也不是预言，不得作为重大事项的决策依据。一切以自身情况为准。
+        </p>
       </section>
     </TooltipProvider>
   )

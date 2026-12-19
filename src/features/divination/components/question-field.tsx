@@ -28,11 +28,12 @@ export function QuestionField({
 
   return (
     <div className="relative flex w-full max-w-3xl flex-col gap-1">
-      <label htmlFor={questionId}>主问题</label>
+      <label htmlFor={questionId}>说出你的问题</label>
       <Textarea
         ref={inputRef}
         id={questionId}
         name="question"
+        placeholder="请输入"
         maxLength={questionLimit}
         value={value}
         disabled={isExplaining(phase) || locked}
@@ -40,7 +41,7 @@ export function QuestionField({
         aria-invalid={invalid || undefined}
         onChange={(event) => onChange(event.target.value.slice(0, questionLimit))}
       />
-      <p id={hintId} className="absolute right-1 bottom-1 text-xs text-muted-foreground select-none">
+      <p id={hintId} className="absolute right-1 bottom-2 text-xs text-muted-foreground select-none">
         {`${value.length} / 50`}
       </p>
     </div>

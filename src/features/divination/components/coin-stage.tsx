@@ -3,7 +3,7 @@
 import { faceLabel, lineName, lineTitles, type CoinThrow } from "@/features/divination/cast"
 import { castLength } from "@/features/divination/cast-draft"
 import { Button } from "@/components/ui/button"
-import { CoinPlaceholder } from "@/features/divination/components/coin-face"
+import { CastCoin } from "@/features/divination/components/coin-face"
 
 export function CoinStage({
   lines,
@@ -35,7 +35,7 @@ export function CoinStage({
       <div className="flex flex-col items-center gap-3" aria-busy={spinning || autoRunning}>
         <div className="flex items-end justify-center gap-4 sm:gap-8">
           {rotations.map((rotation, index) => (
-            <CoinPlaceholder key={index} rotation={rotation} delay={spinning ? (staggerMs[index] ?? 0) : 0} />
+            <CastCoin key={index} rotation={rotation} delay={spinning ? (staggerMs[index] ?? 0) : 0} />
           ))}
         </div>
         <div className="flex min-h-5 justify-center gap-4 sm:gap-8">
@@ -59,22 +59,22 @@ export function CoinStage({
       <div className="flex flex-wrap items-center justify-center gap-3">
         {mode !== "auto" && !complete ? (
           <Button type="button" size="lg" disabled={spinning} aria-busy={spinning} onClick={onThrow}>
-            投掷
+            {lines.length === 0 ? "自己掷" : "再掷一次"}
           </Button>
         ) : null}
         {mode === null ? (
           <Button type="button" size="lg" variant="outline" onClick={onThrowAll}>
-            一键起卦
+            帮我掷
           </Button>
         ) : null}
         {autoRunning ? (
           <Button type="button" size="lg" disabled aria-busy>
-            正在起卦
+            瞎算中…
           </Button>
         ) : null}
         {complete ? (
           <Button type="button" size="lg" variant="outline" onClick={onRestart}>
-            重新开始
+            再来一卦
           </Button>
         ) : null}
       </div>

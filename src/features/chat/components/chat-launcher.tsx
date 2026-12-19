@@ -33,7 +33,7 @@ export function ChatLauncher() {
         aria-expanded={open}
         aria-controls="chat-launcher-panel"
         aria-label="Open chat"
-        className="fixed bottom-4 left-4 z-40 size-12 rounded-full shadow-(--shadow-panel) hover:bg-primary-hover"
+        className="fixed bottom-16 left-4 z-40 size-12 rounded-full shadow-(--shadow-panel) hover:bg-primary-hover"
         onClick={() => handleOpenChange(true)}
       >
         <MessageSquare aria-hidden="true" className="size-5" />
@@ -44,7 +44,7 @@ export function ChatLauncher() {
           id="chat-launcher-panel"
           showCloseButton={false}
           overlayClassName="bg-black/30"
-          className="fixed top-15! right-0! bottom-0! left-0! z-50 flex h-[calc(100dvh-3.75rem)]! w-full! max-w-none! translate-x-0! translate-y-0! flex-col gap-0 overflow-hidden rounded-none border-0 bg-transparent p-0! shadow-none ring-0 sm:top-auto! sm:right-auto! sm:bottom-20! sm:left-4! sm:h-[min(36rem,calc(100dvh-7rem))]! sm:w-[min(26rem,calc(100vw-2rem))]! sm:max-w-none!"
+          className="fixed top-15! right-0! bottom-0! left-0! z-50 flex h-[calc(100dvh-3.75rem)]! w-full! max-w-none! translate-x-0! translate-y-0! flex-col gap-0 overflow-hidden rounded-none border-0 bg-transparent p-0! shadow-none ring-0 sm:top-auto! sm:right-auto! sm:bottom-32! sm:left-4! sm:h-[min(36rem,calc(100dvh-10rem))]! sm:w-[min(26rem,calc(100vw-2rem))]! sm:max-w-none!"
         >
           <DialogTitle className="sr-only">Chat</DialogTitle>
           <DialogDescription className="sr-only">Chat with the site assistant.</DialogDescription>

@@ -5,7 +5,7 @@ export const siteConfig = {
   logoKey: "oilinil-logo",
   faviconKey: "favicon.ico",
   navigation: [
-    { href: "/divination", label: "起一卦" },
+    { href: "/divination", label: "占卜" },
     { href: "/notes", label: "笔记" },
     { href: "/works", label: "作品" },
   ],
