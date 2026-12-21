@@ -1,8 +1,16 @@
 "use client"
 
-import { useCallback, useEffect, useId, useRef, useState, type Dispatch, type SubmitEvent, type SetStateAction } from "react"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type Dispatch,
+  type SubmitEvent,
+  type SetStateAction,
+} from "react"
 
-import { isTurnstileChallengeError, type TurnstileChallengeError } from "@/features/auth/turnstile-challenge"
 import {
   emptyFieldError,
   hasExplanationText,
@@ -12,26 +20,15 @@ import {
   type CastDraft,
   type ExplainSource,
 } from "@/features/divination/cast-draft"
-import { appendExplanation, requestExplanation, type Explanation, type ExplanationSection } from "@/features/divination/explain"
+import {
+  appendExplanation,
+  requestExplanation,
+  type Explanation,
+  type ExplanationSection,
+} from "@/features/divination/explain"
 import type { CastReading } from "@/features/divination/reading"
 
 const revealMs = 32
-
-function challengeMessage(error: TurnstileChallengeError) {
-  if (error === "loading") {
-    return "人机校验还在加载，请再试一次"
-  }
-  if (error === "domain") {
-    return "当前域名不能完成人机校验"
-  }
-  if (error === "expired") {
-    return "人机校验已过期，请再试一次"
-  }
-  if (error === "timeout") {
-    return "人机校验超时，请再试一次"
-  }
-  return "人机校验没有通过，请再试一次"
-}
 
 export function useCastExplanation({
   cast,
@@ -185,14 +182,14 @@ export function useCastExplanation({
     let turnstileToken = ""
     try {
       turnstileToken = await execute()
-    } catch (requestError) {
+    } catch {
       explainingRef.current = false
       if (!mountedRef.current) {
         return
       }
       setPhase(source === "supplement" ? "primary-done" : "idle")
       setExplainError({
-        message: isTurnstileChallengeError(requestError) ? challengeMessage(requestError) : "人机校验没有通过，请再试一次",
+        message: "校验失败",
         onField: false,
       })
       return

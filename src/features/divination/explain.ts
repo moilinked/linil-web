@@ -271,30 +271,6 @@ function explanationError(status: number, error: unknown) {
   if (error === "follow-up requires the cast analysis") {
     return "请先完成这一卦的分析"
   }
-  if (error === "free explanation was already used today") {
-    return "今天的免费起卦分析已经用过了"
-  }
-  if (status === 429) {
-    return "今天的免费起卦分析已经用过了"
-  }
-  if (error === "human verification is not configured") {
-    return "人机校验暂时不可用"
-  }
-  if (error === "human verification is required") {
-    return "请先完成人机校验"
-  }
-  if (error === "human verification failed" || status === 403) {
-    return "人机校验没有通过，请再试一次"
-  }
-  if (error === "device fingerprint is invalid") {
-    return "请先完成设备识别后再分析"
-  }
-  if (error === "client address is invalid") {
-    return "无法确认网络来源，请稍后再试"
-  }
-  if (error === "explanation quota is not configured" || error === "explanation quota is unavailable") {
-    return "免费说明暂时不可用"
-  }
   if (status === 401) {
     return "说明服务没有接受当前登录状态"
   }
