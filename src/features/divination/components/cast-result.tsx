@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, type FormEvent, type RefObject } from "react"
+import { useId, type SubmitEvent, type RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -48,8 +48,8 @@ export function CastResult({
   siteKey: string
   containerRef: (node: HTMLDivElement | null) => void
   showGuestNote: boolean
-  onExplain: (event: FormEvent<HTMLFormElement>) => void
-  onSupplement: (event: FormEvent<HTMLFormElement>) => void
+  onExplain: (event: SubmitEvent<HTMLFormElement>) => void
+  onSupplement: (event: SubmitEvent<HTMLFormElement>) => void
   onSupplementChange: (value: string) => void
   onSave: () => void
   onCopy: () => void

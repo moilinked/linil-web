@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react"
+import { useCallback, useEffect, useId, useRef, useState, type Dispatch, type SubmitEvent, type SetStateAction } from "react"
 
 import { isTurnstileChallengeError, type TurnstileChallengeError } from "@/features/auth/turnstile-challenge"
 import {
@@ -249,12 +249,12 @@ export function useCastExplanation({
     setPhase(source === "supplement" ? "follow-up-done" : "primary-done")
   }
 
-  function onExplain(event: FormEvent<HTMLFormElement>) {
+  function onExplain(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     void runExplanation("question")
   }
 
-  function onSupplement(event: FormEvent<HTMLFormElement>) {
+  function onSupplement(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     void runExplanation("supplement")
   }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -84,7 +84,7 @@ export function CastHistory({ reloadKey }: { reloadKey: number }) {
     setPage(next)
   }
 
-  function searchHistory(event: FormEvent<HTMLFormElement>) {
+  function searchHistory(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setQuery(draft.trim())
     setPage(1)
