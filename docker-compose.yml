@@ -8,25 +8,19 @@ services:
     init: true
     ports:
       - "127.0.0.1:${PORT:-3030}:3030"
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
       PORT: "3030"
       HOSTNAME: 0.0.0.0
       TZ: Asia/Shanghai
-      CHAT_API_URL: ${CHAT_API_URL:-${API_URL:-http://chat-agent:9998}}
-      SITE_API_URL: ${SITE_API_URL:-http://site:9997}
-      YIGUA_API_URL: ${YIGUA_API_URL:-http://host.docker.internal:9996}
-      ADMIN_USERS: ${ADMIN_USERS:-}
-      UMAMI_API_URL: ${UMAMI_API_URL:-https://analytics.oilinil.cn}
-      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
-      UMAMI_API_KEY: ${UMAMI_API_KEY:-}
-      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
-      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
       - chat-agent
       - site
+      - yigua
     logging:
       driver: json-file
       options:
@@ -39,4 +33,7 @@ networks:
     external: true
   site:
     name: ${SITE_NETWORK:-backend-site}
+    external: true
+  yigua:
+    name: ${YIGUA_NETWORK:-backend-yigua}
     external: true

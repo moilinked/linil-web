@@ -74,11 +74,11 @@ docker load -i chat-agent-web-<version>-<timestamp>.tar
 docker compose up -d --force-recreate
 ```
 
-`docker-compose.yml` 和 `.env` 留在服务器目录，以后不用再传。
+`docker-compose.yml` 和 `.env` 留在服务器目录，以后不用再传。`.env` 会整份注入容器，新增服务端变量只改 `.env`，然后 `docker compose up -d --force-recreate`。
 
-网络 `backend-chat-agent` 里的容器是 `chat-agent`，网络 `backend-site` 里的容器是 `site`。`CHAT_API_URL` 和 `SITE_API_URL` 用容器名，`CHAT_AGENT_NETWORK` 和 `SITE_NETWORK` 用网络名。前端 compose 只加入这两张已有网络。
+网络 `backend-chat-agent` 里的容器是 `chat-agent`，网络 `backend-site` 里的容器是 `site`，网络 `backend-yigua` 里的容器是 `yigua`。三个地址都用容器名。`CHAT_AGENT_NETWORK`、`SITE_NETWORK`、`YIGUA_NETWORK` 是网络名。前端 compose 只加入这三张已有网络。
 
-调用链：`浏览器 / Nginx → 127.0.0.1:3030 前端容器 → chat 或 site 后端容器`。
+调用链：`浏览器 / Nginx → 127.0.0.1:3030 前端容器 → chat、site 或 yigua 后端容器`。
 
 ## 验证
 

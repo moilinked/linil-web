@@ -84,71 +84,71 @@
   color-scheme: light dark;
   --brand: #4ddfc1;
   --background-light: #f4f7fb;
-  --background-dark: #172325;
+  --background-dark: #111827;
   --foreground-light: #1e293b;
-  --foreground-dark: #c5d5d3;
+  --foreground-dark: #e5e7eb;
   --heading-light: #0f172a;
-  --heading-dark: #d9e7e4;
+  --heading-dark: #f9fafb;
   --card-light: #ffffff;
-  --card-dark: #202f31;
+  --card-dark: #1f2937;
   --card-foreground-light: #0f172a;
-  --card-foreground-dark: #d9e7e4;
+  --card-foreground-dark: #f9fafb;
   --popover-light: #ffffff;
-  --popover-dark: #202f31;
+  --popover-dark: #1f2937;
   --popover-foreground-light: #0f172a;
-  --popover-foreground-dark: #d9e7e4;
+  --popover-foreground-dark: #f9fafb;
   --primary-light: #0e7490;
-  --primary-dark: #78cdbb;
+  --primary-dark: #66d6f0;
   --primary-hover-light: #155e75;
-  --primary-hover-dark: #91d8c9;
+  --primary-hover-dark: #83e0f5;
   --primary-foreground-light: #f8fafc;
-  --primary-foreground-dark: #143631;
+  --primary-foreground-dark: #111827;
   --secondary-light: #efe8f8;
-  --secondary-dark: #29463f;
+  --secondary-dark: #c2aae2;
   --secondary-foreground-light: #3b2760;
-  --secondary-foreground-dark: #a6dbce;
+  --secondary-foreground-dark: #111827;
   --muted-light: #e7eef6;
-  --muted-dark: #29383a;
+  --muted-dark: #283548;
   --muted-foreground-light: #64748b;
-  --muted-foreground-dark: #9cb4b1;
+  --muted-foreground-dark: #9ca3af;
   --accent-light: #f8d5e2;
-  --accent-dark: #2b4147;
+  --accent-dark: #f4b9cd;
   --accent-foreground-light: #4a2033;
-  --accent-foreground-dark: #accdd4;
+  --accent-foreground-dark: #111827;
   --destructive-light: #dc2626;
-  --destructive-dark: #e9a0a5;
+  --destructive-dark: #f87171;
   --border-light: #d7e0ea;
-  --border-dark: #36494a;
+  --border-dark: #374151;
   --input-light: #d7e0ea;
-  --input-dark: #718d89;
+  --input-dark: #374151;
   --ring-light: #0e7490;
-  --ring-dark: #63b6a6;
+  --ring-dark: #66d6f0;
   --chart-1-light: #0e7490;
-  --chart-1-dark: #78cdbb;
+  --chart-1-dark: #66d6f0;
   --chart-2-light: #db2777;
-  --chart-2-dark: #84baca;
+  --chart-2-dark: #f4b9cd;
   --chart-3-light: #7c3aed;
-  --chart-3-dark: #b8abcb;
+  --chart-3-dark: #c2aae2;
   --chart-4-light: #0891b2;
-  --chart-4-dark: #d8b67e;
+  --chart-4-dark: #83e0f5;
   --chart-5-light: #64748b;
-  --chart-5-dark: #d899a3;
+  --chart-5-dark: #9ca3af;
   --sidebar-light: #ffffff;
-  --sidebar-dark: #202f31;
+  --sidebar-dark: #1f2937;
   --sidebar-foreground-light: #1e293b;
-  --sidebar-foreground-dark: #c5d5d3;
+  --sidebar-foreground-dark: #e5e7eb;
   --sidebar-primary-light: #0e7490;
-  --sidebar-primary-dark: #78cdbb;
+  --sidebar-primary-dark: #66d6f0;
   --sidebar-primary-foreground-light: #f8fafc;
-  --sidebar-primary-foreground-dark: #143631;
+  --sidebar-primary-foreground-dark: #111827;
   --sidebar-accent-light: #e7eef6;
-  --sidebar-accent-dark: #29463f;
+  --sidebar-accent-dark: #283548;
   --sidebar-accent-foreground-light: #0f172a;
-  --sidebar-accent-foreground-dark: #a6dbce;
+  --sidebar-accent-foreground-dark: #f9fafb;
   --sidebar-border-light: #d7e0ea;
-  --sidebar-border-dark: #36494a;
+  --sidebar-border-dark: #374151;
   --sidebar-ring-light: #0e7490;
-  --sidebar-ring-dark: #63b6a6;
+  --sidebar-ring-dark: #66d6f0;
   --shadow-panel-light: 0 8px 30px rgb(15 23 42 / 0.08);
   --shadow-panel-dark: 0 8px 32px rgb(0 0 0 / 0.28);
   --shadow-panel-strong-light: 0 12px 32px rgb(15 23 42 / 0.1);
@@ -689,8 +689,8 @@ body.admin-theme .page-decor {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .site-theme .note-body .shiki,
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .site-theme .note-body .shiki span {
+  :root.site-theme:not(:has(> head > meta[name="color-scheme"][content="light"])) .note-body .shiki,
+  :root.site-theme:not(:has(> head > meta[name="color-scheme"][content="light"])) .note-body .shiki span {
     color: var(--shiki-dark);
     font-style: var(--shiki-dark-font-style);
     font-weight: var(--shiki-dark-font-weight);
@@ -698,8 +698,8 @@ body.admin-theme .page-decor {
   }
 }
 
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .site-theme .note-body .shiki,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .site-theme .note-body .shiki span,
+:root.site-theme:has(> head > meta[name="color-scheme"][content="dark"]) .note-body .shiki,
+:root.site-theme:has(> head > meta[name="color-scheme"][content="dark"]) .note-body .shiki span,
 .admin-theme.dark .note-body .shiki,
 .admin-theme.dark .note-body .shiki span {
   color: var(--shiki-dark);
