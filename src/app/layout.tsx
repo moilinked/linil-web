@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import { BackToTop } from "@/components/layout/back-to-top"
+import { ClickFireworks } from "@/components/layout/click-fireworks"
 import { PageDecor } from "@/components/layout/page-decor"
 import { ThemeBoot } from "@/components/layout/theme-boot"
 import { siteConfig } from "@/config/site"
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning className="relative isolate flex min-h-full flex-col">
         <ThemeBoot />
         <PageDecor />
+        <ClickFireworks />
         <div className="relative z-10 flex min-h-full flex-1 flex-col">
           {children}
           <BackToTop />

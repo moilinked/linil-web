@@ -356,6 +356,26 @@
 }
 
 @layer base {
+  @media (any-pointer: fine) {
+    body {
+      cursor:
+        url("./firecracker.svg") 4 3,
+        auto;
+    }
+    :where(a[href], button, summary, [role="button"], [role="link"]) {
+      cursor: pointer;
+    }
+    :where(input, textarea, select, [contenteditable]) {
+      cursor: auto;
+    }
+  }
+
+  [data-fireworks-touch] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
