@@ -23,6 +23,7 @@ const draftFields = new Set([
   "summary",
   "markdown",
   "cover_file_key",
+  "clear_cover",
   "expected_version",
 ])
 
@@ -36,6 +37,7 @@ export interface ArticleDraftBody {
   summary?: string
   markdown?: string
   cover_file_key?: string
+  clear_cover?: boolean
 }
 
 type ParseResult<T> = { ok: true; value: T } | { ok: false; response: NextResponse }
@@ -90,6 +92,7 @@ export async function parseArticleDraft(request: Request): Promise<ParseResult<A
   const summary = readPatchString(payload.value.summary)
   const markdown = readPatchMarkdown(payload.value.markdown)
   const coverFileKey = readPatchString(payload.value.cover_file_key)
+  const clearCover = payload.value.clear_cover
   const expectedVersion = payload.value.expected_version
   if (
     slug === null ||
@@ -107,6 +110,8 @@ export async function parseArticleDraft(request: Request): Promise<ParseResult<A
     markdown === null ||
     (markdown !== undefined && byteLength(markdown) > maxMarkdownBytes) ||
     coverFileKey === null ||
+    (clearCover !== undefined && typeof clearCover !== "boolean") ||
+    (clearCover && coverFileKey) ||
     !isValidVersion(expectedVersion)
   ) {
     return invalid("article draft is invalid")
@@ -124,6 +129,7 @@ export async function parseArticleDraft(request: Request): Promise<ParseResult<A
       ...(summary ? { summary } : {}),
       ...(markdown ? { markdown } : {}),
       ...(coverFileKey ? { cover_file_key: coverFileKey } : {}),
+      ...(clearCover ? { clear_cover: true } : {}),
     },
   }
 }

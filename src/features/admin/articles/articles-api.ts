@@ -139,6 +139,7 @@ export async function saveAdminArticleDraft(id: string, draft: ArticleDraftInput
       summary: presentText(draft.summary),
       markdown: draft.markdown.trim() ? draft.markdown : undefined,
       cover_file_key: presentText(draft.coverFileKey),
+      clear_cover: draft.clearCover || undefined,
       expected_version: draft.expectedVersion,
     }),
   })

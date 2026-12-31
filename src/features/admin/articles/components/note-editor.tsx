@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
-import { ArrowLeft, ChevronDownIcon, LoaderCircle, Upload } from "lucide-react"
+import { ArrowLeft, ChevronDownIcon, LoaderCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -29,7 +29,7 @@ import { notifyFailure, notifySuccess } from "@/features/admin/components/notify
 import { NoteTagsField } from "@/features/admin/articles/components/note-tags-field"
 import { sameTags } from "@/lib/article-tags"
 import { fileUrl, uploadFile } from "@/features/admin/files/files-api"
-import { isPreviewableImage } from "@/features/admin/files/types"
+import { CoverPicker } from "./cover-picker"
 import { formatDate } from "@/lib/datetime"
 
 import { TimeSelect } from "./time-select"
@@ -47,10 +47,6 @@ const audiences: { label: string; value: ArticleAudience }[] = [
 
 function markdownToSave(contentType: ArticleContentType, edited: string) {
   return contentType === "markdown" ? edited : ""
-}
-
-function isCoverImage(file: File) {
-  return file.type !== "image/svg+xml" && (isPreviewableImage(file.name) || file.type.startsWith("image/"))
 }
 
 const publishStartMonth = new Date(2000, 0, 1)
@@ -73,7 +69,6 @@ export function NoteEditor({ articleId }: { articleId: string }) {
     publishTime,
   } = form
   const coverPreviewRef = useRef("")
-  const coverInputRef = useRef<HTMLInputElement>(null)
   const [publishDateOpen, setPublishDateOpen] = useState(false)
   const [previewHtml, setPreviewHtml] = useState("")
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -141,7 +136,7 @@ export function NoteEditor({ articleId }: { articleId: string }) {
       summary !== article.draft.summary ||
       markdown !== article.draft.markdown ||
       !isSamePublishTime(article.publishedAt, publishDate, publishTime))
-  const coverDirty = coverFile !== null
+  const coverDirty = coverFile !== null || coverFileKey !== article?.draft.coverFileKey
 
   async function runAction(action: string, task: () => Promise<void>) {
     setPendingAction(action)
@@ -193,6 +188,7 @@ export function NoteEditor({ articleId }: { articleId: string }) {
       summary: summary.trim(),
       markdown: markdownToSave(contentType, markdown),
       coverFileKey: coverKey,
+      clearCover: !coverKey && Boolean(article?.draft.coverFileKey),
       expectedVersion: article?.draft.version ?? 1,
     }
   }
@@ -303,10 +299,7 @@ export function NoteEditor({ articleId }: { articleId: string }) {
               return
             }
 
-            let key = coverFileKey
-            if (coverFile) {
-              key = (await uploadFile(coverFile)).key
-            }
+            const key = coverFile ? (await uploadFile(coverFile)).key : coverFileKey
             const saved = await saveAdminArticleDraft(article.id, draftInput(key))
             applyArticle(await commitPublishedAt(saved, nextPublishedAt, true))
             notifySuccess("保存成功")
@@ -362,50 +355,26 @@ export function NoteEditor({ articleId }: { articleId: string }) {
         </div>
         <aside className="sticky top-20 flex max-h-[calc(100svh-6rem)] flex-col gap-4 overflow-y-auto border-s ps-6">
           <Field label="Cover" htmlFor="note-cover">
-            <input
-              id="note-cover"
-              ref={coverInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon,.ico"
-              className="sr-only"
-              disabled={locked}
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                event.target.value = ""
-                if (!file) {
-                  return
-                }
-                if (!isCoverImage(file)) {
-                  setError("Choose a PNG, JPEG, GIF, WebP, AVIF, BMP, or ICO image.")
-                  return
-                }
+            <CoverPicker
+              disabled={locked || pendingAction !== ""}
+              currentKey={coverFileKey}
+              currentFile={coverFile}
+              previewUrl={coverPreviewUrl || (coverFileKey && fileUrl(coverFileKey))}
+              onSelect={(selection) => {
                 if (coverPreviewRef.current) {
                   URL.revokeObjectURL(coverPreviewRef.current)
                 }
-                const url = URL.createObjectURL(file)
+                const file = typeof selection === "string" ? null : selection
+                const url = file ? URL.createObjectURL(file) : ""
                 coverPreviewRef.current = url
-                updateForm({ coverFile: file, coverPreviewUrl: url })
+                updateForm({
+                  coverFileKey: typeof selection === "string" ? selection : "",
+                  coverFile: file,
+                  coverPreviewUrl: url,
+                })
                 setError("")
               }}
             />
-            <Button
-              type="button"
-              variant="outline"
-              className="w-fit"
-              disabled={locked}
-              onClick={() => coverInputRef.current?.click()}
-            >
-              <Upload aria-hidden="true" className="size-4" />
-              {coverPreviewUrl || coverFileKey ? "Replace image" : "Choose image"}
-            </Button>
-            {coverPreviewUrl || coverFileKey ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={coverPreviewUrl || fileUrl(coverFileKey)}
-                alt=""
-                className="max-h-72 w-full rounded-lg border object-contain"
-              />
-            ) : null}
           </Field>
           <Field label="Audience" htmlFor="note-audience">
             <Select
@@ -545,8 +514,8 @@ export function NoteEditor({ articleId }: { articleId: string }) {
 
                         void runAction("publish", async () => {
                           let current = article
-                          if (coverFile) {
-                            const key = (await uploadFile(coverFile)).key
+                          if (coverDirty) {
+                            const key = coverFile ? (await uploadFile(coverFile)).key : coverFileKey
                             const saved = await saveAdminArticleDraft(article.id, draftInput(key))
                             current = await commitPublishedAt(saved, nextPublishedAt, true)
                           }

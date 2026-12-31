@@ -130,6 +130,7 @@ export interface ArticleDraftInput {
   summary: string
   markdown: string
   coverFileKey: string
+  clearCover?: boolean
   expectedVersion: number
 }
 
